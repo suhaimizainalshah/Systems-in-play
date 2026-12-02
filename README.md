@@ -8,7 +8,7 @@ Three to five teams each lead a fictional country through five rounds of sustain
 
 No accounts. No server. No data leaves the room: the whole game is a single web page that runs offline in the browser.
 
-**Play it now:** https://suhaimizainalshah.github.io/systems-in-play/
+**Play it now:** https://aibenar.dev/Systems-in-play/
 **Also on itch.io:** https://suhaimizs.itch.io/systems-in-play
 
 ## Who it is for
@@ -79,7 +79,7 @@ See `scenarios.json` for the content model: the five scenarios live in a separat
 
 ## Host it yourself
 
-**GitHub Pages (recommended):** fork this repo, go to Settings → Pages, and choose "Deploy from a branch" with the `main` branch and the root folder. The game is live at `https://<your-username>.github.io/systems-in-play/`. No build step, no server.
+**GitHub Pages (recommended):** fork this repo, go to Settings → Pages, and choose "Deploy from a branch" with the `main` branch and the root folder. The game is live at `https://<your-username>.github.io/Systems-in-play/`. No build step, no server.
 
 **Offline:** download `index.html` and open it in a browser. Everything is inline except `scenarios.json`, which the page falls back from gracefully — the game is fully playable with no network at all.
 
