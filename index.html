@@ -97,6 +97,13 @@ main.container{position:relative;z-index:1}
 .icon-btn:hover{background:var(--color-surface-offset-2)}
 .icon-btn[aria-pressed="true"]{background:var(--color-primary);color:var(--color-text-inverse)}
 
+/* Jump navigation: floating top/bottom buttons, bottom-right */
+.jump-nav{position:fixed;right:1rem;right:calc(1rem + env(safe-area-inset-right,0px));bottom:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;gap:var(--space-2)}
+.jump-btn{width:44px;height:44px;min-width:44px;border-radius:var(--radius-full);display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface-offset);color:var(--color-text);border:1px solid var(--color-border);box-shadow:var(--shadow-md);font-size:var(--text-lg);font-weight:700;line-height:1}
+.jump-btn:hover{background:var(--color-surface-offset-2)}
+.jump-btn[hidden]{display:none}
+.jump-nav[hidden]{display:none}
+
 .container{max-width:1240px;margin-inline:auto;padding:var(--space-8) var(--space-6) var(--space-24)}
 
 /* Buttons */
@@ -285,7 +292,7 @@ body.presenter .esd-index .value{font-size:2rem}
 /* Print: the debrief handout only */
 @media print{
   body{background:#fff;color:#000}
-  .header,.setup-card,#gameScreen .win-banner,#gameScreen .round-bar,#gameScreen .facilitator-bar,#gameScreen .scenario-box,#gameScreen .discussion-box,#gameScreen .player-panels,#gameScreen .next-round-row,#gameScreen .stats-grid,#gameScreen .log-panel,#gameScreen .debrief .debrief-actions,#gameScreen .debrief .feedback-box,#gameScreen .debrief .summary-box,#setupScreen{display:none!important}
+  .header,.setup-card,#gameScreen .win-banner,#gameScreen .round-bar,#gameScreen .facilitator-bar,#gameScreen .scenario-box,#gameScreen .discussion-box,#gameScreen .player-panels,#gameScreen .next-round-row,#gameScreen .stats-grid,#gameScreen .log-panel,#gameScreen .debrief .debrief-actions,#gameScreen .debrief .feedback-box,#gameScreen .debrief .summary-box,#setupScreen,.jump-nav{display:none!important}
   #gameScreen{display:block!important}
   .debrief{display:block!important;padding:0}
   #handout{display:block!important}
@@ -499,6 +506,11 @@ body.presenter .esd-index .value{font-size:2rem}
 </main>
 
 <div class="visually-hidden" aria-live="polite" id="announcer"></div>
+
+<nav class="jump-nav" id="jumpNav" aria-label="Jump to top or bottom" hidden>
+  <button type="button" class="jump-btn" id="jumpTopBtn" aria-label="Jump to top" hidden>&#8593;</button>
+  <button type="button" class="jump-btn" id="jumpBottomBtn" aria-label="Jump to bottom">&#8595;</button>
+</nav>
 
 <script>
 /* ============================================================================
@@ -1462,6 +1474,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('exportCsvBtn').addEventListener('click', exportCSV);
   $('exportJsonBtn').addEventListener('click', exportJSON);
   $('printBtn').addEventListener('click', () => { buildHandout(); window.print(); });
+
+  /* Jump navigation: floating top/bottom buttons. The pair shows once the
+     page is scrolled past 200px; the up arrow hides at the very top, the
+     down arrow at the very bottom. Reduced-motion users jump instantly. */
+  const jumpNav = $('jumpNav'), jumpTopBtn = $('jumpTopBtn'), jumpBottomBtn = $('jumpBottomBtn');
+  function updateJumpNav(){
+    const doc = document.documentElement;
+    const maxScroll = doc.scrollHeight - window.innerHeight;
+    const y = window.scrollY || 0;
+    jumpNav.hidden = y <= 200 || maxScroll <= 0;
+    jumpTopBtn.hidden = y <= 0;
+    jumpBottomBtn.hidden = maxScroll > 0 && y >= maxScroll - 1;
+  }
+  function jumpScroll(to){
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* 'instant' overrides the page's CSS scroll-behavior:smooth; 'auto'
+       would not, and reduced-motion users would still get an animation. */
+    window.scrollTo({ top: to, behavior: reduced ? 'instant' : 'smooth' });
+  }
+  jumpTopBtn.addEventListener('click', () => jumpScroll(0));
+  jumpBottomBtn.addEventListener('click', () => jumpScroll(document.documentElement.scrollHeight));
+  window.addEventListener('scroll', updateJumpNav, { passive: true });
+  window.addEventListener('resize', updateJumpNav);
+  updateJumpNav();
 });
 </script>
 </body>
