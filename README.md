@@ -39,6 +39,11 @@ The simulation's design draws on these sources:
 - United Nations (2015). *Transforming our world: the 2030 Agenda for Sustainable Development.* The Sustainable Development Goals, including Target 4.7 on education for sustainable development: [sdgs.un.org/goals](https://sdgs.un.org/goals).
 - Meadows, D. H. (2008). *Thinking in Systems: A Primer* (D. Wright, Ed.). Chelsea Green Publishing. ISBN 978-1603580557. The systems-thinking lens behind the token dynamics — stocks, flows, feedback and leverage points: [penguinrandomhouse.com](https://www.penguinrandomhouse.com/books/801035/thinking-in-systems-by-donella-meadows/).
 - Kolb, D. A. (1984). *Experiential Learning: Experience as the Source of Learning and Development.* Prentice Hall. The experiential learning cycle behind the decide–reveal–debrief arc: [learningfromexperience.com](https://learningfromexperience.com/).
+- Axelrod, R. (1984). *The Evolution of Cooperation.* Basic Books. The repeated-game logic behind the betrayal mechanic: cooperation survives when players expect to meet again: [basicbooks.com](https://www.basicbooks.com/titles/robert-axelrod/the-evolution-of-cooperation/9780465005642/).
+- Farrell, J., & Rabin, M. (1996). Cheap Talk. *Journal of Economic Perspectives, 10*(3), 103–118. Why non-binding pledges still help people coordinate when interests partly align: [doi.org/10.1257/jep.10.3.103](https://doi.org/10.1257/jep.10.3.103).
+- Hardin, G. (1968). The Tragedy of the Commons. *Science, 162*(3859), 1243–1248. The case that shared resources are overused when the benefit is private and the cost is shared: [doi.org/10.1126/science.162.3859.1243](https://doi.org/10.1126/science.162.3859.1243).
+- Ostrom, E. (1990). *Governing the Commons: The Evolution of Institutions for Collective Action.* Cambridge University Press. The counter-evidence: communities do sustain shared resources, when they build the right institutions: [cambridge.org](https://www.cambridge.org/core/books/governing-the-commons/7AB7AE11BADA81E446FAAA6E9988B5F2).
+- World Commission on Environment and Development (1987). *Our Common Future.* Oxford University Press. The Brundtland definition of sustainable development, still the standard one: [en.wikipedia.org/wiki/Our_Common_Future](https://en.wikipedia.org/wiki/Our_Common_Future).
 
 ## How to run a workshop
 
@@ -51,6 +56,8 @@ Full run-of-show in [`FACILITATOR.md`](FACILITATOR.md). The short version:
 | Debrief | 20–30 min | Facilitation question, per-country stories, choice history, "What surprised you most?" |
 
 One device runs the console; teams call out choices, or each team reads from a shared screen. The console works on a projector (presenter mode: large type, high contrast, choices hidden until reveal), on laptops, and on phones.
+
+Before play, or with the debrief, read the [background reading](background-reading.html): why the game works the way it does, what it gets right about sustainable development decisions, and where it simplifies. Running a workshop? The [facilitator guide](facilitator.html) is the full run-of-show, also in the repo as [`FACILITATOR.md`](FACILITATOR.md).
 
 ## How to play
 
