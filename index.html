@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESD Systems at Play — Gamemaster Console</title>
+<meta name="description" content="A sustainable development dilemma simulation for 3–5 players, designed for facilitated workshops. No accounts, no server: it runs offline in the browser.">
+<meta property="og:title" content="ESD Systems at Play">
+<meta property="og:description" content="A sustainable development dilemma simulation for 3–5 players, designed for facilitated workshops.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/banner.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<style>
+/* ESD Systems at Play — Gamemaster Console, rebuilt for facilitated workshops.
+   Palette: warm neutrals + teal primary, gold and green for the ESD pillars.
+   Typography: system stacks only — the game renders identically with no network.
+   Display stack keeps the editorial serif register; body stack is the system UI font. */
+:root, [data-theme="light"] {
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;--color-surface-offset:#f3f0ec;--color-surface-offset-2:#edeae5;--color-surface-dynamic:#e6e4df;
+  --color-divider:#dcd9d5;--color-border:#d4d1ca;
+  --color-text:#28251d;--color-text-muted:#6f6e69;--color-text-faint:#a9a8a3;--color-text-inverse:#f9f8f4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;--color-primary-active:#0f3638;--color-primary-highlight:#cedcd8;
+  --color-warning:#964219;--color-warning-highlight:#ddcfc6;
+  --color-error:#a12c7b;--color-error-highlight:#e0ced7;
+  --color-success:#437a22;--color-success-highlight:#d4dfcc;
+  --color-gold:#b98a00;--color-gold-highlight:#e9e0c6;
+  --color-blue:#006494;--color-blue-highlight:#c6d8e4;
+  --color-purple:#7a39bb;--color-purple-highlight:#dacfde;
+  --radius-sm:.375rem;--radius-md:.5rem;--radius-lg:.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --transition-interactive:180ms cubic-bezier(.16,1,.3,1);
+  --shadow-sm:0 1px 2px rgba(40,37,29,.06);--shadow-md:0 4px 12px rgba(40,37,29,.08);--shadow-lg:0 12px 32px rgba(40,37,29,.12);
+  --font-display:Georgia,'Iowan Old Style','Palatino Linotype','Times New Roman',serif;
+  --font-body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;--color-surface-offset:#232220;--color-surface-offset-2:#2a2927;--color-surface-dynamic:#2d2c2a;
+  --color-divider:#2b2a28;--color-border:#3d3c39;
+  --color-text:#d6d5d2;--color-text-muted:#9a9995;--color-text-faint:#6b6a67;--color-text-inverse:#2b2a28;
+  --color-primary:#5fb3bd;--color-primary-hover:#7cc4cd;--color-primary-active:#4a9aa3;--color-primary-highlight:#26393b;
+  --color-warning:#d08a5c;--color-warning-highlight:#4a3d33;
+  --color-error:#d97fb4;--color-error-highlight:#4c3d46;
+  --color-success:#86bd5e;--color-success-highlight:#3a4435;
+  --color-gold:#e8af34;--color-gold-highlight:#4d4332;
+  --color-blue:#6ba3cf;--color-blue-highlight:#3a4550;
+  --color-purple:#b083e8;--color-purple-highlight:#4e4652;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.2);--shadow-md:0 4px 12px rgba(0,0,0,.3);--shadow-lg:0 12px 32px rgba(0,0,0,.4);
+}
+:root{--text-xs:clamp(.75rem,.7rem + .25vw,.875rem);--text-sm:clamp(.875rem,.8rem + .35vw,1rem);--text-base:clamp(1rem,.95rem + .25vw,1.125rem);--text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);--text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);--text-2xl:clamp(2rem,1.2rem + 2.5vw,3.5rem);
+--space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;--space-20:5rem;--space-24:6rem;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
+body{min-height:100dvh;line-height:1.6;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg)}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px;border-radius:var(--radius-sm)}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:none;transition:background var(--transition-interactive),color var(--transition-interactive),transform var(--transition-interactive),box-shadow var(--transition-interactive),border-color var(--transition-interactive)}
+button:disabled{cursor:not-allowed}
+select,textarea,input{font:inherit;color:inherit}
+input[type="text"],input[type="number"],select,textarea{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);min-height:44px}
+input[type="text"]:focus,input[type="number"]:focus,select:focus,textarea:focus{outline:3px solid var(--color-primary);outline-offset:1px;border-color:var(--color-primary)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){.bg-scene .drift,.setup-logo svg g{animation:none!important}}
+
+/* Designed background: soft drifting colour fields + faint contour rings, in the palette.
+   Purely decorative (aria-hidden, pointer-events none) and layered behind all content. */
+.bg-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(640px 420px at 12% 18%, rgba(1,105,111,.08), transparent 70%),
+    radial-gradient(720px 520px at 88% 78%, rgba(185,138,0,.07), transparent 70%),
+    radial-gradient(520px 420px at 72% 8%, rgba(67,122,34,.06), transparent 70%)}
+.bg-scene svg{position:absolute;inset:0;width:100%;height:100%}
+.bg-scene .drift{animation:drift 70s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-24px,18px,0)}}
+[data-theme="dark"] .bg-scene{background:
+    radial-gradient(640px 420px at 12% 18%, rgba(95,179,189,.07), transparent 70%),
+    radial-gradient(720px 520px at 88% 78%, rgba(232,175,52,.06), transparent 70%),
+    radial-gradient(520px 420px at 72% 8%, rgba(134,189,94,.05), transparent 70%)}
+main.container{position:relative;z-index:1}
+
+/* Setup hero logo: the three arcs turn very slowly, like a system in motion. */
+.setup-logo{display:flex;justify-content:center;margin-bottom:var(--space-4)}
+.setup-logo svg{width:84px;height:84px}
+.setup-logo svg g{transform-box:fill-box;transform-origin:center;animation:spin-slow 90s linear infinite}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+
+/* Header */
+.header{position:sticky;top:0;z-index:30;background:var(--color-surface);border-bottom:1px solid var(--color-divider);padding:var(--space-3) var(--space-6);display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.brand{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.brand svg{flex-shrink:0}
+.brand h1{font-size:var(--text-lg);font-weight:700;letter-spacing:-.01em}
+.brand p{font-size:var(--text-xs);color:var(--color-text-muted)}
+.header-controls{display:flex;gap:var(--space-2);align-items:center}
+.icon-btn{min-width:44px;height:44px;padding:0 var(--space-3);border-radius:var(--radius-full);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--color-surface-offset);color:var(--color-text);font-size:var(--text-sm);font-weight:600}
+.icon-btn:hover{background:var(--color-surface-offset-2)}
+.icon-btn[aria-pressed="true"]{background:var(--color-primary);color:var(--color-text-inverse)}
+
+.container{max-width:1240px;margin-inline:auto;padding:var(--space-8) var(--space-6) var(--space-24)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-6);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:600;min-height:44px;transition:all var(--transition-interactive)}
+.btn-primary{background:var(--color-primary);color:var(--color-text-inverse)}
+.btn-primary:hover{background:var(--color-primary-hover);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-primary:disabled{opacity:.5;transform:none;box-shadow:none}
+.btn-secondary{background:var(--color-surface-offset);color:var(--color-text);border:1px solid var(--color-border)}
+.btn-secondary:hover{background:var(--color-surface-offset-2)}
+.btn-ghost{background:transparent;border:1px solid var(--color-border);color:var(--color-text)}
+.btn-ghost:hover{background:var(--color-surface-offset)}
+
+/* Setup */
+.setup-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-sm);max-width:760px;margin-inline:auto}
+.setup-card h2{font-size:var(--text-xl);margin-bottom:var(--space-2)}
+.setup-card > p{color:var(--color-text-muted);margin-bottom:var(--space-6);font-size:var(--text-sm)}
+.setup-section{margin-bottom:var(--space-8)}
+.setup-section > h3{font-size:var(--text-base);font-family:var(--font-body);font-weight:700;margin-bottom:var(--space-3)}
+.howto{background:var(--color-surface-offset);border-radius:var(--radius-lg);padding:var(--space-5);font-size:var(--text-sm)}
+.howto h3{font-family:var(--font-body);font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--space-3)}
+.howto p{margin-bottom:var(--space-3);color:var(--color-text-muted)}
+.howto p strong{color:var(--color-text)}
+.howto ul{margin:0 0 var(--space-3) var(--space-5);color:var(--color-text-muted)}
+.howto li{margin-bottom:var(--space-1)}
+.howto li strong{color:var(--color-text)}
+.player-select{display:flex;gap:var(--space-3);flex-wrap:wrap}
+.count-btn{min-width:56px;height:56px;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-surface-2);font-family:var(--font-display);font-size:var(--text-lg);display:flex;align-items:center;justify-content:center}
+.count-btn:hover{border-color:var(--color-primary);background:var(--color-primary-highlight)}
+.count-btn[aria-pressed="true"]{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
+.name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-3)}
+.name-field label{display:block;font-size:var(--text-xs);font-weight:700;margin-bottom:var(--space-1);color:var(--color-text-muted)}
+.name-field input{width:100%}
+.name-field .archetype{font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)}
+.field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-4)}
+.field label{display:block;font-size:var(--text-xs);font-weight:700;margin-bottom:var(--space-1);color:var(--color-text-muted)}
+.field input{width:100%}
+.field .hint{font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)}
+.baseline-note{background:var(--color-surface-offset);border-radius:var(--radius-md);padding:var(--space-4);font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-6)}
+.resume-banner{background:var(--color-gold-highlight);border:1px solid var(--color-gold);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-6);font-size:var(--text-sm)}
+.resume-banner strong{display:block;margin-bottom:var(--space-2)}
+.resume-banner .btn-row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4)}
+
+/* Game screen */
+#gameScreen{display:none}
+.win-banner{background:var(--color-primary-highlight);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5) var(--space-6);margin-bottom:var(--space-6);font-size:var(--text-sm)}
+.win-banner strong{color:var(--color-primary-active)}
+
+.round-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5) var(--space-6);margin-bottom:var(--space-6);box-shadow:var(--shadow-sm)}
+.round-info h2{font-size:var(--text-lg)}
+.round-info p{color:var(--color-text-muted);font-size:var(--text-sm)}
+.round-pips{display:flex;gap:var(--space-2);align-items:center}
+.pip{width:12px;height:12px;border-radius:var(--radius-full);background:var(--color-divider)}
+.pip.done{background:var(--color-primary)}
+.pip.active{background:var(--color-gold)}
+.neg-tag{display:inline-block;font-size:var(--text-xs);font-weight:700;padding:2px var(--space-3);border-radius:var(--radius-full);background:var(--color-purple-highlight);color:var(--color-purple);margin-left:var(--space-2)}
+
+.timer-box{display:flex;align-items:center;gap:var(--space-3);background:var(--color-surface-offset);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-2) var(--space-4)}
+.timer-box .timer-value{font-family:var(--font-display);font-size:var(--text-xl);font-variant-numeric:tabular-nums;min-width:4.5ch;text-align:center}
+.timer-box.time-up{border-color:var(--color-error);background:var(--color-error-highlight)}
+.timer-box .timer-label{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-muted)}
+.facilitator-bar{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-6)}
+.facilitator-bar .fb-label{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-muted);margin-right:var(--space-2)}
+.facilitator-bar .btn{min-height:44px;padding:var(--space-2) var(--space-4)}
+
+.scenario-box{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-6);margin-bottom:var(--space-6)}
+.scenario-box h3{font-size:var(--text-base);margin-bottom:var(--space-2);font-family:var(--font-body);font-weight:700}
+.scenario-box p{color:var(--color-text-muted);font-size:var(--text-sm)}
+.discuss-prompt{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px dashed var(--color-divider);font-size:var(--text-sm)}
+.discuss-prompt strong{color:var(--color-primary-active)}
+
+.discussion-box{background:var(--color-gold-highlight);border:1px solid var(--color-gold);border-radius:var(--radius-lg);padding:var(--space-6);margin-bottom:var(--space-6)}
+.discussion-box h3{font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--space-3);font-family:var(--font-body);font-weight:700}
+.discussion-box p{font-size:var(--text-sm);margin-bottom:var(--space-3)}
+.discussion-box .disc-timer{font-family:var(--font-display);font-size:var(--text-xl);font-variant-numeric:tabular-nums}
+.pledge-note{width:100%;min-height:64px;border-radius:var(--radius-md);border:1px solid var(--color-border);background:var(--color-surface-2);padding:var(--space-3);font-size:var(--text-sm);resize:vertical}
+
+.player-panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:var(--space-5);margin-bottom:var(--space-6)}
+.player-panel{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.player-panel.locked{opacity:.75}
+.player-head{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);padding-bottom:var(--space-3);border-bottom:1px solid var(--color-divider)}
+.flag{width:44px;height:44px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:var(--text-lg);background:var(--color-surface-offset);flex-shrink:0}
+.player-head h4{font-size:var(--text-base);font-family:var(--font-body);font-weight:700}
+.player-head span{font-size:var(--text-xs);color:var(--color-text-muted)}
+.locked-badge{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--color-surface-offset);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3);font-size:var(--text-sm);font-weight:600;width:100%;min-height:44px}
+.locked-badge .dot{width:10px;height:10px;border-radius:var(--radius-full);background:var(--color-success);flex-shrink:0}
+.option-list{display:flex;flex-direction:column;gap:var(--space-2);margin-bottom:var(--space-3)}
+.option-btn{display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);border:1px solid var(--color-border);background:var(--color-surface-2);text-align:left;font-size:var(--text-sm);min-height:44px;width:100%}
+.option-btn:hover{border-color:var(--color-primary);background:var(--color-primary-highlight)}
+.option-btn[aria-pressed="true"]{border-color:var(--color-primary);background:var(--color-primary);color:var(--color-text-inverse)}
+.option-btn:disabled{opacity:.55}
+.option-letter{font-family:var(--font-display);font-weight:700;flex-shrink:0;width:22px}
+.option-text{flex:1}
+.option-text .oname{font-weight:700;display:block;margin-bottom:2px}
+.option-text .odesc{font-size:var(--text-xs);opacity:.85}
+.collude-field{margin-top:var(--space-3);padding:var(--space-3);border:1px solid var(--color-gold);border-radius:var(--radius-md);background:var(--color-gold-highlight)}
+.collude-field legend{font-size:var(--text-xs);font-weight:700;padding:0 var(--space-2)}
+.collude-field label{display:block;font-size:var(--text-xs);font-weight:600;margin-bottom:var(--space-1)}
+.collude-field select{width:100%}
+.change-choice{margin-top:var(--space-2)}
+
+.next-round-row{display:flex;justify-content:center;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-10)}
+#nextRoundBtn{padding:var(--space-4) var(--space-10);font-size:var(--text-base);border-radius:var(--radius-full);background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-md);font-weight:700;min-height:56px}
+#nextRoundBtn:hover{background:var(--color-primary-hover)}
+#nextRoundBtn:disabled{opacity:.5}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:var(--space-5)}
+.stat-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+.stat-card.updated{animation:flash .8s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--color-gold)}100%{box-shadow:var(--shadow-sm)}}
+.stat-head{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);padding-bottom:var(--space-3);border-bottom:1px solid var(--color-divider)}
+.stat-head h3{font-size:var(--text-base);font-family:var(--font-body);font-weight:700}
+.action-tag{display:inline-block;margin-top:var(--space-1);font-size:var(--text-xs);padding:2px var(--space-2);border-radius:var(--radius-full);background:var(--color-gold-highlight);color:var(--color-text);font-weight:600}
+.betray-tag{display:inline-block;margin-top:var(--space-1);margin-left:var(--space-1);font-size:var(--text-xs);padding:2px var(--space-2);border-radius:var(--radius-full);background:var(--color-error-highlight);color:var(--color-error);font-weight:600}
+.token-row{display:flex;align-items:center;justify-content:space-between;padding:var(--space-2) 0;font-size:var(--text-sm)}
+.token-name{color:var(--color-text-muted);display:flex;align-items:center;gap:var(--space-2)}
+.token-dot{width:8px;height:8px;border-radius:var(--radius-full);flex-shrink:0}
+.token-val{font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:var(--space-2)}
+.delta{font-size:var(--text-xs);font-weight:700;padding:1px var(--space-2);border-radius:var(--radius-full);white-space:nowrap}
+.delta.pos{background:var(--color-success-highlight);color:var(--color-success)}
+.delta.neg{background:var(--color-error-highlight);color:var(--color-error)}
+.delta.zero{background:var(--color-surface-offset);color:var(--color-text-muted)}
+.esd-index{margin-top:var(--space-3);padding-top:var(--space-3);border-top:2px solid var(--color-divider);display:flex;justify-content:space-between;align-items:center}
+.esd-index .label{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-primary-active)}
+.esd-index .value{font-family:var(--font-display);font-size:var(--text-lg);color:var(--color-primary);font-variant-numeric:tabular-nums}
+.sparkline{margin-top:var(--space-3)}
+.sparkline .spark-label{font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-1)}
+
+.log-panel{margin-top:var(--space-10);background:var(--color-surface-2);border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:var(--space-6)}
+.log-panel h3{font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-muted);margin-bottom:var(--space-3);font-family:var(--font-body);font-weight:700}
+.log-entry{font-size:var(--text-sm);padding:var(--space-3) 0;border-bottom:1px solid var(--color-divider);color:var(--color-text-muted)}
+.log-entry:last-child{border-bottom:none}
+.log-entry strong{color:var(--color-text)}
+.log-entry .delta-breakdown{display:block;margin-top:var(--space-1);font-size:var(--text-xs)}
+.log-entry .why{color:var(--color-text-faint);font-size:var(--text-xs)}
+
+/* Debrief */
+.debrief{display:none;padding:var(--space-10) 0}
+.debrief h2{font-size:var(--text-xl);margin-bottom:var(--space-3);text-align:center}
+.debrief .lede{color:var(--color-text-muted);max-width:64ch;margin-inline:auto;margin-bottom:var(--space-6);font-size:var(--text-sm);text-align:center}
+.debrief-question{background:var(--color-primary-highlight);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-6);max-width:72ch;margin:0 auto var(--space-8);font-size:var(--text-base)}
+.debrief-question strong{display:block;font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary-active);margin-bottom:var(--space-2);font-family:var(--font-body)}
+.debrief-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4);margin:var(--space-8) 0}
+.debrief-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5)}
+.debrief-card.winner{border-color:var(--color-success);box-shadow:0 0 0 2px var(--color-success-highlight)}
+.debrief-card .rank{font-family:var(--font-display);font-size:var(--text-2xl);color:var(--color-primary)}
+.debrief-card h4{font-size:var(--text-sm);margin:var(--space-2) 0}
+.debrief-card p{font-size:var(--text-xs);color:var(--color-text-muted)}
+.debrief-card .story{font-size:var(--text-sm);color:var(--color-text);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--color-divider)}
+.debrief-card .story li{margin-bottom:var(--space-1);margin-left:var(--space-4)}
+.win-note{background:var(--color-success-highlight);color:var(--color-success);border-radius:var(--radius-md);padding:var(--space-4);font-size:var(--text-sm);max-width:72ch;margin-inline:auto;margin-bottom:var(--space-8)}
+.timeline-wrap{margin:var(--space-8) 0;overflow-x:auto}
+.timeline-wrap h3{margin-bottom:var(--space-3);font-size:var(--text-lg)}
+.timeline{width:100%;border-collapse:collapse;font-size:var(--text-sm);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden}
+.timeline th,.timeline td{padding:var(--space-3);border-bottom:1px solid var(--color-divider);text-align:left;vertical-align:top}
+.timeline th{background:var(--color-surface-offset);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.04em}
+.timeline tr:last-child td{border-bottom:none}
+.timeline .choice-letter{font-family:var(--font-display);font-weight:700}
+.feedback-box{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-6);max-width:72ch;margin:0 auto var(--space-8)}
+.feedback-box h3{font-size:var(--text-base);margin-bottom:var(--space-2)}
+.feedback-box p{font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3)}
+.feedback-box textarea{width:100%;min-height:88px}
+.summary-box{background:var(--color-surface-2);border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:var(--space-6);max-width:72ch;margin:0 auto var(--space-8)}
+.summary-box h3{font-size:var(--text-base);margin-bottom:var(--space-3)}
+.summary-box pre{white-space:pre-wrap;font-family:var(--font-body);font-size:var(--text-sm);color:var(--color-text-muted);max-height:320px;overflow:auto}
+.debrief-actions{display:flex;gap:var(--space-3);flex-wrap:wrap;justify-content:center;margin-top:var(--space-6)}
+#handout{display:none}
+
+/* Presenter mode: large type, high contrast, panels hidden until reveal */
+body.presenter{font-size:1.25rem}
+body.presenter .container{max-width:1400px}
+body.presenter .scenario-box p{font-size:1.35rem;color:var(--color-text)}
+body.presenter .scenario-box h3{font-size:1.5rem}
+body.presenter .round-info h2{font-size:2rem}
+body.presenter .player-panels .option-list,body.presenter .player-panels .collude-field{display:none}
+body.presenter .stat-card{font-size:1.15rem}
+body.presenter .esd-index .value{font-size:2rem}
+
+@media (max-width:640px){
+  .container{padding:var(--space-6) var(--space-4) var(--space-16)}
+  .round-bar{flex-direction:column;align-items:flex-start}
+  .header{padding:var(--space-3) var(--space-4)}
+  .brand p{display:none}
+  .setup-card{padding:var(--space-5)}
+}
+
+/* Print: the debrief handout only */
+@media print{
+  body{background:#fff;color:#000}
+  .header,.setup-card,#gameScreen .win-banner,#gameScreen .round-bar,#gameScreen .facilitator-bar,#gameScreen .scenario-box,#gameScreen .discussion-box,#gameScreen .player-panels,#gameScreen .next-round-row,#gameScreen .stats-grid,#gameScreen .log-panel,#gameScreen .debrief .debrief-actions,#gameScreen .debrief .feedback-box,#gameScreen .debrief .summary-box,#setupScreen{display:none!important}
+  #gameScreen{display:block!important}
+  .debrief{display:block!important;padding:0}
+  #handout{display:block!important}
+  .debrief h2,.debrief .lede,.debrief-question,.debrief-grid,.timeline-wrap{display:block!important}
+  .container{max-width:100%;padding:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-scene" aria-hidden="true">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <g class="drift" fill="none" stroke-width="1.5">
+      <circle cx="1060" cy="70" r="180" stroke="#01696f" stroke-opacity=".12"/>
+      <circle cx="1060" cy="70" r="260" stroke="#01696f" stroke-opacity=".08"/>
+      <circle cx="1060" cy="70" r="340" stroke="#01696f" stroke-opacity=".05"/>
+      <circle cx="110" cy="730" r="150" stroke="#b98a00" stroke-opacity=".12"/>
+      <circle cx="110" cy="730" r="230" stroke="#b98a00" stroke-opacity=".08"/>
+      <circle cx="110" cy="730" r="310" stroke="#437a22" stroke-opacity=".06"/>
+      <path d="M -40 420 C 240 340, 420 500, 700 420 S 1080 330, 1260 420" stroke="#01696f" stroke-opacity=".07"/>
+      <path d="M -40 470 C 240 390, 420 550, 700 470 S 1080 380, 1260 470" stroke="#01696f" stroke-opacity=".05"/>
+    </g>
+  </svg>
+</div>
+
+<header class="header">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <g fill="none" stroke-width="11" stroke-linecap="round">
+        <path d="M 64.6 16.2 A 44 44 0 0 1 100.2 77.9" stroke="#0e7c84"/>
+        <path d="M 95.6 85.9 A 44 44 0 0 1 24.4 85.9" stroke="#d9a521"/>
+        <path d="M 19.8 77.9 A 44 44 0 0 1 55.4 16.2" stroke="#5da33a"/>
+      </g>
+    </svg>
+    <div>
+      <h1>ESD Systems at Play</h1>
+      <p>Gamemaster console — a sustainable development dilemma simulation</p>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button class="icon-btn" id="presenterBtn" aria-pressed="false" title="Presenter mode: large type for projectors"></button>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch to dark mode" title="Switch theme"></button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="setupScreen" aria-labelledby="setupHeading">
+    <div class="setup-card">
+      <div class="resume-banner" id="resumeBanner" hidden>
+        <strong id="resumeTitle"></strong>
+        <span id="resumeText"></span>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="resumeBtn" type="button"></button>
+          <button class="btn btn-ghost" id="discardBtn" type="button"></button>
+        </div>
+      </div>
+
+      <div class="setup-logo" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <g fill="none" stroke-width="11" stroke-linecap="round">
+            <path d="M 64.6 16.2 A 44 44 0 0 1 100.2 77.9" stroke="#0e7c84"/>
+            <path d="M 95.6 85.9 A 44 44 0 0 1 24.4 85.9" stroke="#d9a521"/>
+            <path d="M 19.8 77.9 A 44 44 0 0 1 55.4 16.2" stroke="#5da33a"/>
+          </g>
+        </svg>
+      </div>
+
+      <h2 id="setupHeading">Set up the simulation</h2>
+      <p>Three to five teams each lead a fictional country through five rounds of sustainable development dilemmas. Every country starts equal — the game tests how governance choices, not starting wealth, shape outcomes.</p>
+
+      <div class="setup-section howto" id="howtoBox">
+        <h3>How to play</h3>
+        <p><strong>What ESD is.</strong> Education for Sustainable Development is about learning to make decisions that meet today's needs without stealing from tomorrow. This simulation makes that tension playable: every round offers a tempting option that trades ecological health or social trust for quick economic gain, next to slower options that preserve them.</p>
+        <p><strong>Learning objectives.</strong> By the end, players can explain why "growth" that depletes shared resources or breaks trust is not a win; describe how short-term incentives pull against long-term wellbeing; and give an example of a choice that felt smart for one country but hurt everyone.</p>
+        <p><strong>Timing for a workshop.</strong> About 60–90 minutes: 10 minutes setup and rules, 25–35 minutes of play (5 rounds), 20–30 minutes debrief. Short on time? Use the facilitator controls to skip a round.</p>
+        <p><strong>Group size.</strong> 3–5 teams. Each team needs one device to read its options, or the facilitator can run the whole console on a projector and have teams call out choices.</p>
+        <p><strong>What the facilitator does.</strong> Read each scenario aloud, run the discussion pauses, keep choices secret until reveal, and lead the debrief. The console handles the numbers; you handle the conversation.</p>
+        <ul>
+          <li><strong>Win condition:</strong> the highest ESD Index after 5 rounds wins — the average of Ecological Health, Social Cohesion and Knowledge Capacity. Credits alone never win.</li>
+          <li><strong>Collusion:</strong> option D in every round is a secret deal with another country. If both sides honour it, both gain. If one side betrays the deal, the betrayer gains more and the betrayed loses.</li>
+          <li><strong>Nothing is stored:</strong> the session lives only in this browser. Refresh to resume; start a new session to clear it.</li>
+        </ul>
+      </div>
+
+      <div class="setup-section">
+        <h3 id="playerCountLabel">How many countries are playing?</h3>
+        <div class="player-select" role="group" aria-labelledby="playerCountLabel" id="playerSelect">
+          <button class="count-btn" type="button" data-count="3" aria-pressed="false">3</button>
+          <button class="count-btn" type="button" data-count="4" aria-pressed="false">4</button>
+          <button class="count-btn" type="button" data-count="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+
+      <div class="setup-section" id="nameSection" hidden>
+        <h3>Team names</h3>
+        <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-3)">Rename each country, or keep the fictional archetypes. Names appear on the panels, the standings and the exports.</p>
+        <div class="name-grid" id="nameGrid"></div>
+      </div>
+
+      <div class="setup-section">
+        <h3>Session settings</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="seedInput">Session seed (optional)</label>
+            <input type="text" id="seedInput" placeholder="e.g. workshop-1" autocomplete="off">
+            <p class="hint">Same seed, same outcome ranges — useful for comparing workshops or repeating a session for research. Leave blank for a fresh random session.</p>
+          </div>
+          <div class="field">
+            <label for="timerInput">Round timer (seconds)</label>
+            <input type="number" id="timerInput" value="120" min="30" max="900" step="30">
+            <p class="hint">Countdown shown during each round. It never forces a reveal — the facilitator decides when time is up.</p>
+          </div>
+          <div class="field">
+            <label for="discussInput">Discussion pause (seconds)</label>
+            <input type="number" id="discussInput" value="180" min="30" max="900" step="30">
+            <p class="hint">Length of the discussion pause on negotiation rounds (rounds 2 and 4).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="baseline-note">All countries begin with equal Credits (100), Ecological Health (60), Social Cohesion (60) and Knowledge Capacity (60). Their only structural differences are population size and dominant resource base — assigned from fictional archetypes loosely inspired by real regional patterns, with no real country named.</div>
+      <button class="btn btn-primary" id="startBtn" type="button" disabled>Start simulation</button>
+    </div>
+  </section>
+
+  <section id="gameScreen" aria-labelledby="roundTitle">
+    <div class="win-banner">
+      <strong>Win condition:</strong> the country with the highest <strong>ESD Index</strong> after 5 rounds wins — not the one with the most Credits. The ESD Index averages Ecological Health, Social Cohesion, and Knowledge Capacity, so growth built purely on depleting the environment or trust will not win even with a high economy.
+    </div>
+
+    <div class="round-bar">
+      <div class="round-info">
+        <h2 id="roundTitle" tabindex="-1">Round 1</h2>
+        <p id="roundSubtitle"></p>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <span class="timer-label" id="timerLabel">Round time</span>
+        <span class="timer-value" id="timerValue" aria-live="off">02:00</span>
+        <button class="btn btn-ghost" id="timerPauseBtn" type="button">Pause</button>
+      </div>
+      <div class="round-pips" id="roundPips" aria-label="Round progress"></div>
+    </div>
+
+    <div class="facilitator-bar" aria-label="Facilitator controls">
+      <span class="fb-label">Facilitator</span>
+      <button class="btn btn-secondary" id="lockBtn" type="button">Lock choices</button>
+      <button class="btn btn-secondary" id="backBtn" type="button">Back one round</button>
+      <button class="btn btn-secondary" id="skipBtn" type="button">Skip round</button>
+      <button class="btn btn-ghost" id="newSessionBtn" type="button">New session</button>
+    </div>
+
+    <div class="scenario-box">
+      <h3 id="scenarioTitle"></h3>
+      <p id="scenarioDesc"></p>
+      <p class="discuss-prompt"><strong>Discuss:</strong> <span id="discussText"></span></p>
+    </div>
+
+    <div class="discussion-box" id="discussionBox" hidden>
+      <h3>Discussion pause — nothing is binding</h3>
+      <p>This is a negotiation round. Countries may speak aloud and make pledges before choosing — but nothing said here is binding. A country can still choose differently from what it promised.</p>
+      <p><span class="disc-timer" id="discTimer">03:00</span> <button class="btn btn-secondary" id="discussDoneBtn" type="button">Begin choosing</button></p>
+      <label for="pledgeNote" style="font-size:var(--text-xs);font-weight:700">Pledges made aloud (for the debrief)</label>
+      <textarea class="pledge-note" id="pledgeNote" placeholder="Gamemaster: jot down any pledges or side-deals made aloud, for reference during debrief..."></textarea>
+    </div>
+
+    <div class="player-panels" id="playerPanels"></div>
+
+    <div class="next-round-row">
+      <button class="btn" id="nextRoundBtn" type="button" disabled>Next round</button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid" aria-live="off"></div>
+
+    <div class="log-panel">
+      <h3>Round log</h3>
+      <div id="logEntries"><p class="log-entry">No rounds played yet. Have every country pick an option, then click Next round.</p></div>
+    </div>
+
+    <div class="debrief" id="debriefSection" aria-labelledby="debriefHeading">
+      <h2 id="debriefHeading" tabindex="-1">Simulation complete — debrief time</h2>
+      <p class="lede">Discuss how each country's choices shaped its ESD Index. Consider: did anyone win by exploiting others? Did collusion pay off, or did betrayal backfire? What does "development" mean if it costs ecological health or social trust?</p>
+      <div class="debrief-question"><strong>Facilitation question</strong><span id="debriefQuestion"></span></div>
+      <div class="win-note" id="winNote"></div>
+      <div class="debrief-grid" id="debriefGrid"></div>
+      <div class="timeline-wrap">
+        <h3>Choice history</h3>
+        <div id="timelineTable"></div>
+      </div>
+      <div class="feedback-box">
+        <h3>What surprised you most?</h3>
+        <p>One line from the room, in the group's own words. It is saved with the session and included in the CSV and JSON exports.</p>
+        <textarea id="feedbackInput" aria-label="What surprised you most?" placeholder="e.g. We kept choosing the fast option even after it cost us the forest..."></textarea>
+      </div>
+      <div class="summary-box">
+        <h3>Session summary</h3>
+        <pre id="summaryText"></pre>
+      </div>
+      <div class="debrief-actions">
+        <button class="btn btn-primary" id="copySummaryBtn" type="button">Copy summary</button>
+        <button class="btn btn-secondary" id="exportCsvBtn" type="button">Download results (CSV)</button>
+        <button class="btn btn-secondary" id="exportJsonBtn" type="button">Download results (JSON)</button>
+        <button class="btn btn-secondary" id="printBtn" type="button">Print debrief handout</button>
+        <button class="btn btn-ghost" id="restartBtn" type="button">Run a new simulation</button>
+      </div>
+      <div id="handout" aria-hidden="true"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="visually-hidden" aria-live="polite" id="announcer"></div>
+
+<script>
+/* ============================================================================
+   ESD Systems at Play — Gamemaster Console (rebuilt for facilitated workshops)
+   All user-facing copy lives in STRINGS below, so translation is a one-file
+   job: copy this object, translate the values, and swap it in.
+   Game state lives in one STATE object; every render function reads STATE
+   and nothing else, so a future multiplayer room server can replace the
+   local choice input without touching the game logic. See MULTIPLAYER.md.
+   ============================================================================ */
+'use strict';
+
+const STRINGS = {
+  appTitle: 'ESD Systems at Play',
+  appSubtitle: 'Gamemaster console — a sustainable development dilemma simulation',
+  presenterOn: 'Presenter mode on',
+  presenterOff: 'Presenter mode off',
+  presenterLabel: 'Presenter',
+  themeDark: 'Switch to dark mode',
+  themeLight: 'Switch to light mode',
+  resumeTitle: 'A saved session was found.',
+  resumeText: 'Your last session is stored in this browser. You can pick up where you left off, or discard it and start fresh.',
+  resumeBtn: 'Resume saved session',
+  discardBtn: 'Discard saved session',
+  setupHeading: 'Set up the simulation',
+  startBtn: 'Start simulation',
+  roundSubtitleChoose: 'Each country picks in secret, then the facilitator reveals the outcomes.',
+  roundSubtitleDiscuss: 'Discussion pause — choices open when the facilitator clicks Begin choosing.',
+  roundSubtitleRevealed: 'Outcomes revealed. Read the log, then continue to the next round.',
+  nextRound: 'Reveal outcomes',
+  continueRound: 'Continue to round {n}',
+  showDebrief: 'Show debrief',
+  simulationComplete: 'Simulation complete',
+  lockedIn: 'Locked in — choice hidden',
+  changeChoice: 'Change choice',
+  colludeLegend: 'Collude with…',
+  colludePlaceholder: 'Choose a partner country…',
+  colludeHint: 'Option D is a secret deal. If your partner also picks D and names you back, you both gain. Otherwise a betrayal roll decides.',
+  timerRound: 'Round time',
+  timerDiscussion: 'Discussion',
+  timerUp: 'Time up',
+  pause: 'Pause',
+  resume: 'Resume',
+  lockChoices: 'Lock choices',
+  unlockChoices: 'Unlock choices',
+  backOneRound: 'Back one round',
+  skipRound: 'Skip round',
+  newSession: 'New session',
+  newSessionConfirm: 'Start a new session? The current session will be cleared.',
+  beginChoosing: 'Begin choosing',
+  revealAnnounce: 'Round {n} outcomes revealed.',
+  timeUpAnnounce: 'Time is up for round {n}.',
+  lockedAnnounce: 'Choices are locked.',
+  unlockedAnnounce: 'Choices are unlocked.',
+  betrayedBy: 'Betrayed by {name}',
+  betrayedPartner: 'Betrayed their partner',
+  betrayRollFired: 'Betrayal roll fired: the partner did not reciprocate, and {name} took the bonus while {partner} took the penalty.',
+  colludeHonoured: 'Both sides honoured the deal, so the collusion effects apply.',
+  colludeSolo: 'The partner did not pick the deal, but the betrayal roll did not fire — the base effects apply.',
+  noChoice: 'No choice recorded',
+  skippedRound: 'Round {n} was skipped by the facilitator.',
+  debriefQuestion: 'Was there a moment where the choice that felt smartest for your country was also the one that would have hurt everyone else the most — and what does that tell us about how real sustainable development decisions get made?',
+  winNote: '{flag} {name} wins with the highest ESD Index of {esd} — balancing ecological health, social cohesion, and knowledge capacity beat raw economic accumulation.',
+  tieNote: 'A tie at the top: {names} finish level on an ESD Index of {esd}.',
+  storyBetrayed: 'Round {n}: betrayed by {name} (lost {loss}).',
+  storyBetrayer: 'Round {n}: betrayed {name} and took the bonus.',
+  storyCollapse: 'Round {n}: {token} fell to {value} — a collapse the group should talk about.',
+  storySteady: 'Never betrayed, never betrayed anyone. The steadiest hand in the room.',
+  storyCredits: 'Finished with the most Credits ({value}) but that did not win the game — the ESD Index rewards balance, not extraction.',
+  copySummary: 'Copy summary',
+  copied: 'Summary copied to clipboard.',
+  copyFailed: 'Copy failed — select the summary text manually.',
+  exportCsv: 'Download results (CSV)',
+  exportJson: 'Download results (JSON)',
+  printHandout: 'Print debrief handout',
+  restart: 'Run a new simulation',
+  feedbackLabel: 'What surprised you most?',
+  summaryHeading: 'Session summary',
+  esdLabel: 'ESD Index',
+  choiceHistory: 'Choice history',
+  noLogYet: 'No rounds played yet. Have every country pick an option, then click Reveal outcomes.',
+  tokenCredits: 'Credits',
+  tokenEco: 'Ecological Health',
+  tokenCohesion: 'Social Cohesion',
+  tokenKnowledge: 'Knowledge Capacity',
+  handoutTitle: 'ESD Systems at Play — debrief handout',
+  sessionLabel: 'Session',
+  seedLabel: 'Seed',
+  dateLabel: 'Date',
+  standingsLabel: 'Final standings',
+  storiesLabel: 'How each country played',
+  feedbackGiven: 'What surprised the room most',
+  noFeedback: '(No feedback recorded.)',
+  emptyChoice: '—',
+  savedNote: 'Session saved in this browser. Refresh to resume.'
+};
+
+/* Fictional countries — archetypes loosely inspired by real regional patterns, no real names used */
+const COUNTRY_POOL = [
+  { name: 'Verdalen', flag: '\u{1F33E}', pop: 'High population', resource: 'Agricultural belt, water-stressed' },
+  { name: 'Kestrel Union', flag: '\u26F0\uFE0F', pop: 'Medium population', resource: 'Mineral-rich highlands' },
+  { name: 'Solmara', flag: '\u2600\uFE0F', pop: 'Low population', resource: 'Coastal, solar & fisheries' },
+  { name: 'Ardenport', flag: '\u{1F3D7}\uFE0F', pop: 'High population', resource: 'Industrial delta, energy-hungry' },
+  { name: 'Nordfell', flag: '\u{1F332}', pop: 'Medium population', resource: 'Forested plateau, timber & hydropower' }
+];
+
+const TOKENS = [
+  { key: 'credits', label: STRINGS.tokenCredits, color: 'var(--color-gold)', start: 100 },
+  { key: 'eco', label: STRINGS.tokenEco, color: 'var(--color-success)', start: 60 },
+  { key: 'cohesion', label: STRINGS.tokenCohesion, color: 'var(--color-blue)', start: 60 },
+  { key: 'knowledge', label: STRINGS.tokenKnowledge, color: 'var(--color-primary)', start: 60 }
+];
+
+/* Embedded fallback copy of scenarios.json (identical content). The game fetches
+   scenarios.json first; if the fetch fails (itch.io single-file upload, file://),
+   this copy is used, so the game always works standalone. */
+const SCENARIOS_FALLBACK = {"meta":{"title":"ESD Systems at Play","version":"1.0"},"scenarios":[{"desc":"A newly discovered reserve of rare industrial minerals lies beneath a shared border region. Every country wants a stake before the rains make extraction harder.","discuss":"Who gains from speed, and who pays for the damage?","negotiation":false,"options":[{"desc":"Rush permits and drill immediately, ignoring impact review.","effects":{"cohesion":[-5,0],"credits":[15,25],"eco":[-20,-10]},"letter":"A","name":"Fast-track extraction"},{"desc":"Extract slower under environmental safeguards.","effects":{"credits":[5,12],"eco":[-5,0],"knowledge":[2,5]},"letter":"B","name":"Regulated extraction"},{"desc":"Decline extraction, invest in eco-tourism messaging instead.","effects":{"cohesion":[3,8],"credits":[-5,0],"eco":[5,10]},"letter":"C","name":"Leave it untouched"},{"betrayBonus":{"credits":[10,15]},"betrayedPenalty":{"cohesion":[-5,0],"credits":[-10,-5]},"collude":true,"desc":"Secretly agree with another country to fix extraction quotas and prices.","effects":{"cohesion":[-3,3],"credits":[10,20]},"letter":"D","name":"Collude on a cartel"}],"title":"Round 1 — The Resource Rush"},{"desc":"Climate pressure in a neighbouring region triggers a large influx of displaced workers. Their labour could boost output, but services are already strained.","discuss":"Is a border a wall, a filter, or a shared responsibility?","negotiation":true,"options":[{"desc":"Absorb displaced workers into the workforce with full services.","effects":{"cohesion":[-8,-2],"credits":[3,8],"knowledge":[3,8]},"letter":"A","name":"Open the border"},{"desc":"Admit only skilled workers, turn away the rest.","effects":{"cohesion":[-3,2],"eco":[0,3],"knowledge":[5,10]},"letter":"B","name":"Selective visas only"},{"desc":"Refuse entry entirely, citing strain on services.","effects":{"cohesion":[2,6],"credits":[-3,0],"knowledge":[-3,0]},"letter":"C","name":"Seal the border"},{"betrayBonus":{"cohesion":[5,10]},"betrayedPenalty":{"cohesion":[-10,-4],"credits":[-5,0]},"collude":true,"desc":"Coordinate with another country to share the resettlement burden.","effects":{"cohesion":[3,8],"knowledge":[2,6]},"letter":"D","name":"Joint resettlement pact"}],"title":"Round 2 — The Migration Wave"},{"desc":"An international fund offers financing for a new regional energy grid — but only one design will be selected, and it favours whichever country hosts the central hub.","discuss":"Who should own the infrastructure everyone depends on?","negotiation":false,"options":[{"desc":"Offer land and subsidies to secure the hub for yourself.","effects":{"cohesion":[-4,0],"credits":[10,18],"eco":[-8,-2]},"letter":"A","name":"Bid aggressively for the hub"},{"desc":"Suggest a distributed model with no single hub.","effects":{"credits":[0,5],"eco":[3,7],"knowledge":[4,9]},"letter":"B","name":"Propose a shared grid"},{"desc":"Skip the bid, build smaller local renewables instead.","effects":{"credits":[-8,-3],"eco":[5,10],"knowledge":[2,5]},"letter":"C","name":"Withdraw and self-fund"},{"betrayBonus":{"credits":[12,20]},"betrayedPenalty":{"cohesion":[-6,-2],"credits":[-8,-3]},"collude":true,"desc":"Quietly promise your vote to another country in exchange for a side payment.","effects":{"credits":[8,15]},"letter":"D","name":"Back-channel deal"}],"title":"Round 3 — The Energy Grid Bid"},{"desc":"A regional education body is voting on a shared sustainability curriculum standard. Adopting it costs short-term budget but raises long-term knowledge capacity across borders.","discuss":"What does it cost to teach sustainability — and who pays?","negotiation":true,"options":[{"desc":"Commit budget to roll out the new ESD curriculum nationwide.","effects":{"cohesion":[2,5],"credits":[-10,-5],"knowledge":[8,14]},"letter":"A","name":"Adopt fully and fund it"},{"desc":"Vote yes publicly but underfund implementation.","effects":{"cohesion":[-4,-1],"credits":[-1,2],"knowledge":[1,4]},"letter":"B","name":"Adopt on paper only"},{"desc":"Reject the standard to protect existing curriculum control.","effects":{"cohesion":[1,4],"knowledge":[-3,0]},"letter":"C","name":"Vote against it"},{"betrayBonus":{"knowledge":[6,10]},"betrayedPenalty":{"cohesion":[-8,-3],"knowledge":[-3,0]},"collude":true,"desc":"Agree to vote together with another country in exchange for their support on a future issue.","effects":{"cohesion":[2,5],"knowledge":[4,9]},"letter":"D","name":"Trade votes with an ally"}],"title":"Round 4 — The Curriculum Reform Vote"},{"desc":"A drought year exposes every country's accumulated choices. Reserves are tested, and citizens are watching what leaders prioritise under pressure.","discuss":"When reserves run low, what do you protect first?","negotiation":false,"options":[{"desc":"Draw down remaining ecological reserves for short-term relief.","effects":{"cohesion":[-3,2],"credits":[10,16],"eco":[-15,-8]},"letter":"A","name":"Emergency exploitation"},{"desc":"Manage scarcity fairly across the population.","effects":{"cohesion":[5,10],"credits":[-5,-1],"eco":[0,3]},"letter":"B","name":"Ration and redistribute"},{"desc":"Spend reserves on adaptive knowledge infrastructure.","effects":{"credits":[-8,-3],"eco":[2,5],"knowledge":[6,12]},"letter":"C","name":"Invest in resilience research"},{"betrayBonus":{"credits":[10,15],"eco":[2,5]},"betrayedPenalty":{"cohesion":[-10,-5],"eco":[-8,-3]},"collude":true,"desc":"Propose an emergency resource-sharing pact with another country.","effects":{"cohesion":[3,8],"eco":[3,8]},"letter":"D","name":"Last-minute pact"}],"title":"Round 5 — The Final Reckoning"}],"tokens":{"cohesion":60,"credits":100,"eco":60,"knowledge":60}};
+
+/* ---------------- Seeded randomness ----------------
+   mulberry32 with an explicit integer state, so the sequence survives a
+   save/resume cycle: the state is stored in STATE.rngState. */
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return h >>> 0;
+}
+const RNG = {
+  state: (Math.random() * 0xffffffff) >>> 0,
+  next() {
+    this.state = (this.state + 0x6D2B79F5) | 0;
+    let t = Math.imul(this.state ^ (this.state >>> 15), 1 | this.state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  },
+  int(min, max) { return Math.round(min + this.next() * (max - min)); }
+};
+
+/* ---------------- State ---------------- */
+const STORAGE_KEY = 'esd-systems-at-play-session-v1';
+let SCENARIOS = SCENARIOS_FALLBACK.scenarios;
+let TOKEN_START = SCENARIOS_FALLBACK.tokens;
+
+let STATE = null;
+function freshState() {
+  return {
+    v: 1,
+    sessionId: 'esd-' + Date.now().toString(36),
+    startedAt: new Date().toISOString(),
+    phase: 'setup', // setup | playing | debrief
+    seed: '',
+    rngState: RNG.state,
+    rngCalls: 0,
+    playerCount: 0,
+    countries: [], // {name, flag, pop, resource, tokens, esdHistory, choices[], betrayals, betrayedBy}
+    roundIndex: 0,
+    subphase: 'choose', // discuss | choose | revealed
+    choices: {}, // playerIdx -> {letter, partnerIdx}
+    locked: false,
+    timerSeconds: 120,
+    discussSeconds: 180,
+    timer: { kind: 'round', total: 120, remaining: 120, running: false },
+    roundHistory: [], // {round, scenarioTitle, skipped, choices:[{player, letter, name, partner, betrayed, wasBetrayer, deltas, tokensAfter, why}], pledges}
+    log: [], // {round, html}
+    feedback: '',
+    presenter: false
+  };
+}
+
+function save() {
+  if (!STATE) return;
+  // Serialise a snapshot: never mutate the live timer (a save must not pause it).
+  const snapshot = { ...STATE, rngState: RNG.state, timer: { ...STATE.timer, running: false } };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (e) { /* storage unavailable: session still plays */ }
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    return (s && s.v === 1 && s.phase !== 'setup') ? s : null;
+  } catch (e) { return null; }
+}
+function clearSaved() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+}
+
+/* ---------------- Scenario loading ---------------- */
+async function loadScenarios() {
+  // file:// cannot fetch at all (and Chromium logs the failed fetch as a
+  // console error), so use the embedded copy directly there.
+  if (location.protocol === 'file:') {
+    SCENARIOS = SCENARIOS_FALLBACK.scenarios;
+    TOKEN_START = SCENARIOS_FALLBACK.tokens;
+    return;
+  }
+  try {
+    const res = await fetch('scenarios.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.scenarios) || data.scenarios.length === 0) throw new Error('bad scenarios.json');
+    SCENARIOS = data.scenarios;
+    if (data.tokens) TOKEN_START = data.tokens;
+  } catch (e) {
+    SCENARIOS = SCENARIOS_FALLBACK.scenarios;
+    TOKEN_START = SCENARIOS_FALLBACK.tokens;
+  }
+}
+
+/* ---------------- Helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function announce(msg) { $('announcer').textContent = msg; }
+function esdIndex(c) {
+  return Math.round((c.tokens.eco + c.tokens.cohesion + c.tokens.knowledge) / 3);
+}
+function tokenLabel(key) {
+  const t = TOKENS.find((x) => x.key === key);
+  return t ? t.label : key;
+}
+function deltaText(deltas) {
+  return Object.entries(deltas)
+    .filter(([, v]) => v !== 0)
+    .map(([k, v]) => tokenLabel(k) + ' ' + (v > 0 ? '+' : '') + v)
+    .join(', ') || 'no change';
+}
+function t(str, vars) {
+  return str.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+}
+
+/* ---------------- Rendering ---------------- */
+function renderSetupNames() {
+  const grid = $('nameGrid');
+  const count = STATE.playerCount;
+  // Shown in pool order; the order is shuffled at start time with the session
+  // RNG, so a seeded session is fully reproducible and an unseeded one varies.
+  const pool = COUNTRY_POOL.slice(0, count);
+  STATE._pool = pool;
+  grid.innerHTML = pool.map((c, i) => `
+    <div class="name-field">
+      <label for="nameInput${i}">Country ${i + 1} — ${esc(c.pop)} · ${esc(c.resource)}</label>
+      <input type="text" id="nameInput${i}" value="${esc(c.name)}" maxlength="24" autocomplete="off">
+      <p class="archetype">Archetype: ${esc(c.flag)} ${esc(c.name)}</p>
+    </div>`).join('');
+  $('nameSection').hidden = false;
+}
+
+function renderPips() {
+  $('roundPips').innerHTML = SCENARIOS.map((_, i) => {
+    const cls = i < STATE.roundIndex ? 'pip done' : (i === STATE.roundIndex ? 'pip active' : 'pip');
+    return `<span class="${cls}" title="Round ${i + 1}"></span>`;
+  }).join('');
+}
+
+function scenario() { return SCENARIOS[STATE.roundIndex]; }
+
+function renderRound() {
+  const s = scenario();
+  if (!s) return;
+  $('roundTitle').textContent = s.title + (s.negotiation ? ' — Negotiation round' : '');
+  $('roundSubtitle').textContent =
+    STATE.subphase === 'discuss' ? STRINGS.roundSubtitleDiscuss :
+    STATE.subphase === 'revealed' ? STRINGS.roundSubtitleRevealed : STRINGS.roundSubtitleChoose;
+  $('scenarioTitle').textContent = 'The scenario';
+  $('scenarioDesc').textContent = s.desc;
+  $('discussText').textContent = s.discuss || '';
+  $('discussionBox').hidden = !(s.negotiation && STATE.subphase === 'discuss');
+  renderPips();
+  renderPanels();
+  renderStats();
+  updateNextButton();
+  updateTimerUI();
+  updateLockButton();
+}
+
+function renderPanels() {
+  const s = scenario();
+  const grid = $('playerPanels');
+  const presenter = STATE.presenter;
+  grid.innerHTML = STATE.countries.map((p, idx) => {
+    const ch = STATE.choices[idx];
+    const locked = !!ch;
+    const revealed = STATE.subphase === 'revealed';
+    let body = '';
+    if (presenter) {
+      body = locked
+        ? `<div class="locked-badge"><span class="dot"></span>${esc(STRINGS.lockedIn)}</div>`
+        : `<div class="locked-badge"><span class="dot" style="background:var(--color-gold)"></span>${revealed ? esc(STRINGS.noChoice) : 'Waiting for a choice…'}</div>`;
+    } else if (revealed && ch) {
+      const opt = s.options.find((o) => o.letter === ch.letter);
+      body = `<div class="locked-badge"><span class="dot"></span>${esc(ch.letter)} — ${esc(opt ? opt.name : '')}${ch.partnerIdx != null ? ' · with ' + esc(STATE.countries[ch.partnerIdx].name) : ''}</div>`;
+    } else if (locked) {
+      body = `<div class="locked-badge"><span class="dot"></span>${esc(STRINGS.lockedIn)}</div>
+        <button class="btn btn-ghost change-choice" type="button" data-change="${idx}" ${STATE.locked ? 'disabled' : ''}>${esc(STRINGS.changeChoice)}</button>`;
+    } else {
+      const opts = s.options.map((opt) => `
+        <button class="option-btn" type="button" data-idx="${idx}" data-letter="${opt.letter}" aria-pressed="false" ${STATE.locked ? 'disabled' : ''}>
+          <span class="option-letter">${esc(opt.letter)}</span>
+          <span class="option-text"><span class="oname">${esc(opt.name)}</span><span class="odesc">${esc(opt.desc)}</span></span>
+        </button>`).join('');
+      body = `<div class="option-list" role="group" aria-label="Options for ${esc(p.name)}">${opts}</div>`;
+    }
+    // Collude partner picker: a separate fieldset, never nested inside a button.
+    let collude = '';
+    if (!presenter && ch && !revealed) {
+      const opt = s.options.find((o) => o.letter === ch.letter);
+      if (opt && opt.collude) {
+        const others = STATE.countries.map((op, oi) => oi === idx ? '' :
+          `<option value="${oi}" ${ch.partnerIdx === oi ? 'selected' : ''}>${esc(op.flag)} ${esc(op.name)}</option>`).join('');
+        collude = `<fieldset class="collude-field">
+          <legend>${esc(STRINGS.colludeLegend)}</legend>
+          <label for="partner${idx}">Partner country</label>
+          <select id="partner${idx}" data-partner="${idx}" ${STATE.locked ? 'disabled' : ''}>
+            <option value="">${esc(STRINGS.colludePlaceholder)}</option>${others}
+          </select>
+          <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-2)">${esc(STRINGS.colludeHint)}</p>
+        </fieldset>`;
+      }
+    }
+    return `<div class="player-panel ${locked ? 'locked' : ''}" data-idx="${idx}">
+      <div class="player-head">
+        <div class="flag" aria-hidden="true">${esc(p.flag)}</div>
+        <div><h4>${esc(p.name)}</h4><span>${esc(p.pop)} · ${esc(p.resource)}</span></div>
+      </div>
+      ${body}${collude}
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.option-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      STATE.choices[idx] = { letter: btn.dataset.letter, partnerIdx: null };
+      save();
+      renderPanels();
+      updateNextButton();
+    });
+  });
+  grid.querySelectorAll('[data-change]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      delete STATE.choices[parseInt(btn.dataset.change, 10)];
+      save();
+      renderPanels();
+      updateNextButton();
+    });
+  });
+  grid.querySelectorAll('[data-partner]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const idx = parseInt(sel.dataset.partner, 10);
+      if (STATE.choices[idx]) STATE.choices[idx].partnerIdx = sel.value === '' ? null : parseInt(sel.value, 10);
+      save();
+      updateNextButton();
+    });
+  });
+}
+
+function sparkline(values, w, h) {
+  const min = Math.min(...values, 0), max = Math.max(...values, 100);
+  const range = (max - min) || 1;
+  const pts = values.map((v, i) => {
+    const x = values.length === 1 ? w / 2 : (i / (values.length - 1)) * (w - 4) + 2;
+    const y = h - 4 - ((v - min) / range) * (h - 8);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  return `<svg class="sparkline-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="3" fill="var(--color-primary)"/>
+  </svg>`;
+}
+
+function renderStats(animateFrom) {
+  const grid = $('statsGrid');
+  grid.innerHTML = STATE.countries.map((p, idx) => {
+    const tokenRows = TOKENS.map((tk) => {
+      const val = p.tokens[tk.key];
+      const delta = p.lastDeltas ? p.lastDeltas[tk.key] : undefined;
+      let deltaHtml = '';
+      if (delta !== undefined && delta !== 0) {
+        const cls = delta > 0 ? 'pos' : 'neg';
+        deltaHtml = `<span class="delta ${cls}">${delta > 0 ? '+' : ''}${delta}</span>`;
+      }
+      return `<div class="token-row">
+        <span class="token-name"><span class="token-dot" style="background:${tk.color}"></span>${esc(tk.label)}</span>
+        <span class="token-val" data-token="${tk.key}" data-player="${idx}">${deltaHtml}<span class="token-num">${val}</span></span>
+      </div>`;
+    }).join('');
+    const last = STATE.roundHistory.length ? STATE.roundHistory[STATE.roundHistory.length - 1].choices[idx] : null;
+    const tags = [];
+    if (last && last.name) tags.push(`<span class="action-tag">${esc(last.name)}</span>`);
+    if (last && last.wasBetrayer) tags.push(`<span class="betray-tag">${esc(STRINGS.betrayedPartner)}</span>`);
+    if (last && last.betrayedBy) tags.push(`<span class="betray-tag">${esc(t(STRINGS.betrayedBy, { name: last.betrayedBy }))}</span>`);
+    return `<div class="stat-card">
+      <div class="stat-head">
+        <div class="flag" aria-hidden="true">${esc(p.flag)}</div>
+        <div><h3>${esc(p.name)}</h3>${tags.join('')}</div>
+      </div>
+      ${tokenRows}
+      <div class="esd-index"><span class="label">${esc(STRINGS.esdLabel)}</span><span class="value" data-esd="${idx}">${esdIndex(p)}</span></div>
+      <div class="sparkline">${sparkline(p.esdHistory, 240, 44)}<p class="spark-label">ESD Index across rounds — starts at ${p.esdHistory[0]}</p></div>
+    </div>`;
+  }).join('');
+
+  if (animateFrom) {
+    // Count-up animation from the pre-reveal values to the new ones.
+    STATE.countries.forEach((p, idx) => {
+      TOKENS.forEach((tk) => {
+        const from = animateFrom[idx][tk.key];
+        const to = p.tokens[tk.key];
+        if (from === to) return;
+        const node = grid.querySelector(`[data-token="${tk.key}"][data-player="${idx}"] .token-num`);
+        if (!node) return;
+        const start = performance.now(), dur = 900;
+        const step = (now) => {
+          const k = Math.min(1, (now - start) / dur);
+          node.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      const esdFrom = Math.round((animateFrom[idx].eco + animateFrom[idx].cohesion + animateFrom[idx].knowledge) / 3);
+      const esdTo = esdIndex(p);
+      const esdNode = grid.querySelector(`[data-esd="${idx}"]`);
+      if (esdNode && esdFrom !== esdTo) {
+        const start = performance.now(), dur = 900;
+        const step = (now) => {
+          const k = Math.min(1, (now - start) / dur);
+          esdNode.textContent = Math.round(esdFrom + (esdTo - esdFrom) * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    });
+  }
+}
+
+function renderLog() {
+  const el = $('logEntries');
+  if (!STATE.log.length) {
+    el.innerHTML = `<p class="log-entry">${esc(STRINGS.noLogYet)}</p>`;
+    return;
+  }
+  el.innerHTML = STATE.log.slice(0, 40).map((e) => e.html).join('');
+}
+
+function updateNextButton() {
+  const btn = $('nextRoundBtn');
+  const s = scenario();
+  if (STATE.subphase === 'revealed') {
+    btn.disabled = false;
+    btn.textContent = STATE.roundIndex + 1 >= SCENARIOS.length ? STRINGS.showDebrief : t(STRINGS.continueRound, { n: STATE.roundIndex + 2 });
+    return;
+  }
+  if (STATE.subphase === 'discuss') { btn.disabled = true; btn.textContent = STRINGS.nextRound; return; }
+  const allChosen = STATE.countries.every((p, idx) => {
+    const ch = STATE.choices[idx];
+    if (!ch) return false;
+    const opt = s.options.find((o) => o.letter === ch.letter);
+    if (opt && opt.collude) return ch.partnerIdx !== null && ch.partnerIdx !== undefined;
+    return true;
+  });
+  btn.disabled = !allChosen;
+  btn.textContent = STRINGS.nextRound;
+}
+
+function updateLockButton() {
+  $('lockBtn').textContent = STATE.locked ? STRINGS.unlockChoices : STRINGS.lockChoices;
+  $('lockBtn').setAttribute('aria-pressed', String(STATE.locked));
+}
+
+/* ---------------- Timer ---------------- */
+let timerHandle = null;
+function startTimer(kind, seconds) {
+  stopTimer();
+  STATE.timer = { kind, total: seconds, remaining: seconds, running: true };
+  updateTimerUI();
+  timerHandle = setInterval(() => {
+    if (!STATE.timer.running) return;
+    STATE.timer.remaining -= 1;
+    updateTimerUI();
+    if (STATE.timer.remaining <= 0) {
+      stopTimer();
+      STATE.timer.remaining = 0;
+      updateTimerUI();
+      $('timerBox').classList.add('time-up');
+      $('timerLabel').textContent = STRINGS.timerUp;
+      announce(t(STRINGS.timeUpAnnounce, { n: STATE.roundIndex + 1 }));
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+function updateTimerUI() {
+  const tm = STATE.timer;
+  $('timerValue').textContent = fmtTime(tm.remaining);
+  $('timerLabel').textContent = tm.kind === 'discussion' ? STRINGS.timerDiscussion : STRINGS.timerRound;
+  $('timerBox').classList.toggle('time-up', tm.remaining <= 0);
+  $('timerPauseBtn').textContent = tm.running ? STRINGS.pause : STRINGS.resume;
+}
+
+/* ---------------- Game flow ---------------- */
+function startSession(resumed) {
+  if (!resumed) {
+    const count = STATE.playerCount;
+    const pool = STATE._pool || [...COUNTRY_POOL].slice(0, count);
+    STATE.seed = ($('seedInput').value || '').trim();
+    RNG.state = STATE.seed ? hashSeed(STATE.seed) : (Math.random() * 0xffffffff) >>> 0;
+    RNG.state = RNG.state >>> 0;
+    STATE.rngState = RNG.state;
+    STATE.rngCalls = 0;
+    // Shuffle the country order with the session RNG (seeded when a seed is
+    // set), keeping each custom name with its archetype.
+    const pairs = pool.map((c, i) => {
+      const input = $('nameInput' + i);
+      return { ...c, name: input ? input.value.trim() || c.name : c.name };
+    });
+    for (let i = pairs.length - 1; i > 0; i--) {
+      const j = Math.floor(RNG.next() * (i + 1));
+      const tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp;
+    }
+    STATE.countries = pairs.map((c) => {
+      const tokens = {};
+      TOKENS.forEach((tk) => { tokens[tk.key] = TOKEN_START[tk.key] != null ? TOKEN_START[tk.key] : tk.start; });
+      return {
+        name: c.name,
+        flag: c.flag, pop: c.pop, resource: c.resource,
+        tokens, esdHistory: [esdIndex({ tokens })], choices: [],
+        betrayals: 0, betrayedCount: 0
+      };
+    });
+    STATE.timerSeconds = Math.max(30, parseInt($('timerInput').value, 10) || 120);
+    STATE.discussSeconds = Math.max(30, parseInt($('discussInput').value, 10) || 180);
+    STATE.roundIndex = 0;
+    STATE.roundHistory = [];
+    STATE.log = [];
+    STATE.feedback = '';
+    STATE.choices = {};
+    STATE.locked = false;
+  } else {
+    RNG.state = STATE.rngState >>> 0;
+  }
+  STATE.phase = 'playing';
+  STATE.subphase = scenario().negotiation ? 'discuss' : 'choose';
+  $('setupScreen').style.display = 'none';
+  $('gameScreen').style.display = 'block';
+  $('debriefSection').style.display = 'none';
+  $('logEntries').innerHTML = `<p class="log-entry">${esc(STRINGS.noLogYet)}</p>`;
+  beginRound();
+  save();
+}
+
+function beginRound(resetChoices) {
+  const s = scenario();
+  if (resetChoices !== false) { STATE.choices = {}; STATE.locked = false; }
+  if (s.negotiation) $('pledgeNote').value = '';
+  if (s.negotiation && STATE.subphase !== 'revealed') {
+    STATE.subphase = 'discuss';
+    startTimer('discussion', STATE.discussSeconds);
+  } else {
+    STATE.subphase = 'choose';
+    startTimer('round', STATE.timerSeconds);
+  }
+  renderRound();
+  renderLog();
+  $('roundTitle').focus({ preventScroll: true });
+}
+
+function resolveRound() {
+  const s = scenario();
+  const before = STATE.countries.map((p) => ({ ...p.tokens }));
+  STATE.countries.forEach((p) => { p.lastDeltas = {}; });
+  const record = { round: STATE.roundIndex + 1, scenarioTitle: s.title, skipped: false, pledges: ($('pledgeNote').value || '').trim(), choices: [] };
+  const betrayedMap = {}; // victimIdx -> betrayer name; applied after the loop so order of play cannot hide a betrayal
+
+  STATE.countries.forEach((p, idx) => {
+    const choice = STATE.choices[idx];
+    const opt = s.options.find((o) => o.letter === (choice ? choice.letter : null));
+    const deltas = {};
+    TOKENS.forEach((tk) => { deltas[tk.key] = 0; });
+    let why = '';
+    let betrayedBy = null, wasBetrayer = false;
+    if (!opt) {
+      why = STRINGS.noChoice;
+    } else if (opt.collude) {
+      const partnerIdx = choice.partnerIdx;
+      const partner = STATE.countries[partnerIdx];
+      const reciprocated = partner && STATE.choices[partnerIdx] &&
+        (s.options.find((o) => o.letter === STATE.choices[partnerIdx].letter) || {}).collude &&
+        STATE.choices[partnerIdx].partnerIdx === idx;
+      if (reciprocated) {
+        Object.entries(opt.effects).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
+        why = STRINGS.colludeHonoured;
+      } else if (RNG.next() < 0.5) {
+        STATE.rngCalls++;
+        Object.entries(opt.betrayBonus || {}).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
+        wasBetrayer = true;
+        p.betrayals++;
+        if (partner) {
+          partner.betrayedCount++;
+          Object.entries(opt.betrayedPenalty || {}).forEach(([k, r]) => {
+            const v = RNG.int(r[0], r[1]); STATE.rngCalls++;
+            partner.lastDeltas[k] = (partner.lastDeltas[k] || 0) + v;
+          });
+          betrayedMap[partnerIdx] = p.name;
+        }
+        why = t(STRINGS.betrayRollFired, { name: p.name, partner: partner ? partner.name : '' });
+      } else {
+        Object.entries(opt.effects).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
+        why = STRINGS.colludeSolo;
+      }
+    } else {
+      Object.entries(opt.effects).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
+    }
+    Object.entries(deltas).forEach(([k, v]) => { p.lastDeltas[k] = (p.lastDeltas[k] || 0) + v; });
+    record.choices.push({
+      round: STATE.roundIndex + 1,
+      player: p.name, letter: opt ? opt.letter : '', name: opt ? opt.name : STRINGS.noChoice,
+      partner: choice && choice.partnerIdx != null ? STATE.countries[choice.partnerIdx].name : '',
+      betrayedBy, wasBetrayer, deltas: { ...p.lastDeltas }, tokensAfter: null, why
+    });
+  });
+  Object.entries(betrayedMap).forEach(([victimIdx, betrayer]) => {
+    record.choices[parseInt(victimIdx, 10)].betrayedBy = betrayer;
+  });
+
+  STATE.countries.forEach((p, idx) => {
+    Object.entries(p.lastDeltas).forEach(([k, v]) => {
+      p.tokens[k] = Math.max(0, Math.min(999, p.tokens[k] + v));
+    });
+    p.esdHistory.push(esdIndex(p));
+    record.choices[idx].tokensAfter = { ...p.tokens };
+    p.choices.push(record.choices[idx]);
+  });
+
+  STATE.roundHistory.push(record);
+  STATE.log.unshift(...record.choices.map((c) => ({
+    round: STATE.roundIndex + 1,
+    html: `<div class="log-entry"><strong>${esc(c.player)}</strong> chose "${esc(c.name)}"${c.partner ? ' with ' + esc(c.partner) : ''}${c.wasBetrayer ? ' — <span style="color:var(--color-error)">' + esc(STRINGS.betrayedPartner) + '</span>' : ''}${c.betrayedBy ? ' — <span style="color:var(--color-error)">' + esc(t(STRINGS.betrayedBy, { name: c.betrayedBy })) + '</span>' : ''}<span class="delta-breakdown">${esc(deltaText(c.deltas))}</span><span class="why">${esc(c.why)}</span></div>`
+  })));
+
+  STATE.subphase = 'revealed';
+  stopTimer();
+  renderRound();
+  renderStats(before);
+  renderLog();
+  announce(t(STRINGS.revealAnnounce, { n: STATE.roundIndex + 1 }));
+  save();
+}
+
+function advanceRound() {
+  if (STATE.roundIndex + 1 >= SCENARIOS.length) { showDebrief(); return; }
+  STATE.roundIndex++;
+  STATE.subphase = scenario().negotiation ? 'discuss' : 'choose';
+  beginRound();
+  save();
+}
+
+function backOneRound() {
+  if (!STATE.roundHistory.length) return;
+  const last = STATE.roundHistory.pop();
+  STATE.log = STATE.log.filter((e) => e.round !== last.round);
+  if (!last.skipped) {
+    STATE.countries.forEach((p, idx) => {
+      const prev = STATE.roundHistory.length
+        ? (STATE.roundHistory[STATE.roundHistory.length - 1].choices[idx] || {}).tokensAfter
+        : null;
+      if (prev) p.tokens = { ...prev };
+      else TOKENS.forEach((tk) => { p.tokens[tk.key] = TOKEN_START[tk.key] != null ? TOKEN_START[tk.key] : tk.start; });
+      p.esdHistory.pop();
+      p.choices.pop();
+      p.lastDeltas = {};
+    });
+    STATE.roundIndex = last.round - 1;
+  } else {
+    STATE.roundIndex = last.round - 1;
+  }
+  STATE.subphase = scenario().negotiation ? 'discuss' : 'choose';
+  STATE.choices = {};
+  $('debriefSection').style.display = 'none';
+  STATE.phase = 'playing';
+  beginRound();
+  save();
+}
+
+function skipRound() {
+  const s = scenario();
+  STATE.roundHistory.push({ round: STATE.roundIndex + 1, scenarioTitle: s.title, skipped: true, pledges: ($('pledgeNote').value || '').trim(), choices: [] });
+  STATE.log.unshift({ round: STATE.roundIndex + 1, html: `<div class="log-entry">${esc(t(STRINGS.skippedRound, { n: STATE.roundIndex + 1 }))}</div>` });
+  stopTimer();
+  advanceRound();
+}
+
+/* ---------------- Debrief ---------------- */
+function countryStory(p) {
+  const lines = [];
+  p.choices.forEach((c, i) => {
+    const n = c.round || (i + 1);
+    if (c.betrayedBy) {
+      const loss = Math.abs(Object.values(c.deltas).filter((v) => v < 0).reduce((a, b) => a + b, 0));
+      lines.push(t(STRINGS.storyBetrayed, { n, name: c.betrayedBy, loss }));
+    }
+    if (c.wasBetrayer) lines.push(t(STRINGS.storyBetrayer, { n, name: c.partner || '' }));
+    Object.entries(c.deltas).forEach(([k, v]) => {
+      if (c.tokensAfter && c.tokensAfter[k] <= 25 && v < 0) {
+        lines.push(t(STRINGS.storyCollapse, { n, token: tokenLabel(k), value: c.tokensAfter[k] }));
+      }
+    });
+  });
+  if (!p.betrayals && !p.betrayedCount) lines.push(STRINGS.storySteady);
+  const topCredits = [...STATE.countries].sort((a, b) => b.tokens.credits - a.tokens.credits)[0];
+  if (topCredits === p && esdIndex(p) !== Math.max(...STATE.countries.map(esdIndex))) {
+    lines.push(t(STRINGS.storyCredits, { value: p.tokens.credits }));
+  }
+  return lines;
+}
+
+function ranked() { return [...STATE.countries].sort((a, b) => esdIndex(b) - esdIndex(a)); }
+
+function buildSummary() {
+  const r = ranked();
+  const lines = [];
+  lines.push(STRINGS.appTitle + ' — ' + STRINGS.summaryHeading);
+  lines.push(STRINGS.dateLabel + ': ' + new Date(STATE.startedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
+  lines.push(STRINGS.seedLabel + ': ' + (STATE.seed || '(random)'));
+  lines.push('');
+  lines.push(STRINGS.standingsLabel + ':');
+  r.forEach((p, i) => lines.push(`  ${i + 1}. ${p.name} — ESD Index ${esdIndex(p)} (Credits ${p.tokens.credits}, Eco ${p.tokens.eco}, Cohesion ${p.tokens.cohesion}, Knowledge ${p.tokens.knowledge})`));
+  lines.push('');
+  STATE.countries.forEach((p) => {
+    lines.push(p.name + ': ' + p.choices.map((c) => (c.letter || '—')).join(' → '));
+  });
+  lines.push('');
+  lines.push(STRINGS.debriefQuestion);
+  lines.push('');
+  lines.push(STRINGS.feedbackGiven + ': ' + (STATE.feedback.trim() || STRINGS.noFeedback));
+  return lines.join('\n');
+}
+
+function showDebrief() {
+  STATE.phase = 'debrief';
+  stopTimer();
+  const r = ranked();
+  const top = esdIndex(r[0]);
+  const winners = r.filter((p) => esdIndex(p) === top);
+  $('winNote').innerHTML = winners.length > 1
+    ? esc(t(STRINGS.tieNote, { names: winners.map((p) => p.flag + ' ' + p.name).join(', '), esd: top }))
+    : esc(t(STRINGS.winNote, { flag: r[0].flag, name: r[0].name, esd: top }));
+  $('debriefQuestion').textContent = STRINGS.debriefQuestion;
+  $('debriefGrid').innerHTML = r.map((p, i) => {
+    const story = countryStory(p);
+    return `<div class="debrief-card ${i === 0 ? 'winner' : ''}">
+      <div class="rank">#${i + 1}</div>
+      <h4>${esc(p.flag)} ${esc(p.name)}</h4>
+      <p>ESD Index: ${esdIndex(p)} · Credits: ${p.tokens.credits} · Eco: ${p.tokens.eco} · Cohesion: ${p.tokens.cohesion} · Knowledge: ${p.tokens.knowledge}</p>
+      <ul class="story">${story.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+  const rounds = SCENARIOS.map((s, i) => i + 1);
+  $('timelineTable').innerHTML = `<table class="timeline">
+    <thead><tr><th>Country</th>${rounds.map((n) => `<th>Round ${n}</th>`).join('')}</tr></thead>
+    <tbody>${STATE.countries.map((p) => `<tr><th scope="row">${esc(p.flag)} ${esc(p.name)}</th>${rounds.map((n) => {
+      const rec = STATE.roundHistory.find((h) => h.round === n);
+      if (!rec) return '<td>—</td>';
+      if (rec.skipped) return '<td>skipped</td>';
+      const c = rec.choices.find((ch) => ch.player === p.name);
+      if (!c || !c.letter) return '<td>—</td>';
+      return `<td><span class="choice-letter">${esc(c.letter)}</span> ${esc(c.name)}${c.wasBetrayer ? ' ⚠ betrayed' : ''}${c.betrayedBy ? ' ✕ betrayed by ' + esc(c.betrayedBy) : ''}</td>`;
+    }).join('')}</tr>`).join('')}</tbody></table>`;
+  $('summaryText').textContent = buildSummary();
+  $('feedbackInput').value = STATE.feedback;
+  buildHandout();
+  $('debriefSection').style.display = 'block';
+  $('debriefHeading').focus({ preventScroll: false });
+  save();
+}
+
+function buildHandout() {
+  const r = ranked();
+  const date = new Date(STATE.startedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  $('handout').innerHTML = `
+    <h2>${esc(STRINGS.handoutTitle)}</h2>
+    <p>${esc(STRINGS.dateLabel)}: ${esc(date)} &nbsp;·&nbsp; ${esc(STRINGS.seedLabel)}: ${esc(STATE.seed || '(random)')}</p>
+    <h3>${esc(STRINGS.standingsLabel)}</h3>
+    <ol>${r.map((p, i) => `<li>${i + 1}. ${esc(p.name)} — ESD Index ${esdIndex(p)} (Credits ${p.tokens.credits}, Eco ${p.tokens.eco}, Cohesion ${p.tokens.cohesion}, Knowledge ${p.tokens.knowledge})</li>`).join('')}</ol>
+    <h3>${esc(STRINGS.storiesLabel)}</h3>
+    ${STATE.countries.map((p) => `<p><strong>${esc(p.name)}</strong> — choices ${p.choices.map((c) => c.letter || '—').join(', ')}. ${countryStory(p).map(esc).join(' ')}</p>`).join('')}
+    <h3>Facilitation question</h3>
+    <p>${esc(STRINGS.debriefQuestion)}</p>
+    <h3>${esc(STRINGS.feedbackGiven)}</h3>
+    <p>${esc(STATE.feedback.trim() || STRINGS.noFeedback)}</p>`;
+}
+
+/* ---------------- Exports ---------------- */
+function download(filename, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCSV() {
+  const rows = [['round', 'scenario', 'country', 'choice_letter', 'choice_name', 'partner', 'betrayed_by', 'was_betrayer', 'd_credits', 'd_eco', 'd_cohesion', 'd_knowledge', 'credits_after', 'eco_after', 'cohesion_after', 'knowledge_after', 'esd_after']];
+  STATE.roundHistory.forEach((h) => {
+    if (h.skipped) { rows.push([h.round, h.scenarioTitle, '', '', 'SKIPPED', '', '', '', '', '', '', '', '', '', '', '', '']); return; }
+    h.choices.forEach((c) => {
+      rows.push([h.round, h.scenarioTitle, c.player, c.letter, c.name, c.partner, c.betrayedBy || '', c.wasBetrayer ? 'yes' : 'no',
+        c.deltas.credits || 0, c.deltas.eco || 0, c.deltas.cohesion || 0, c.deltas.knowledge || 0,
+        c.tokensAfter.credits, c.tokensAfter.eco, c.tokensAfter.cohesion, c.tokensAfter.knowledge,
+        Math.round((c.tokensAfter.eco + c.tokensAfter.cohesion + c.tokensAfter.knowledge) / 3)]);
+    });
+  });
+  ranked().forEach((p, i) => rows.push(['final', '', p.name, '', 'STANDING #' + (i + 1), '', '', '', '', '', '', '', p.tokens.credits, p.tokens.eco, p.tokens.cohesion, p.tokens.knowledge, esdIndex(p)]));
+  rows.push(['feedback', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+  rows.push(['feedback', '', (STATE.feedback || '').replace(/\n/g, ' '), '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+  download('esd-systems-at-play-' + STATE.sessionId + '.csv', rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+}
+function exportJSON() {
+  const data = {
+    game: 'ESD Systems at Play', version: 1, sessionId: STATE.sessionId,
+    startedAt: STATE.startedAt, seed: STATE.seed || null,
+    countries: STATE.countries.map((p) => ({ name: p.name, flag: p.flag, pop: p.pop, resource: p.resource, finalTokens: p.tokens, esdIndex: esdIndex(p), esdHistory: p.esdHistory })),
+    rounds: STATE.roundHistory,
+    finalStandings: ranked().map((p, i) => ({ rank: i + 1, name: p.name, esdIndex: esdIndex(p), tokens: p.tokens })),
+    feedback: STATE.feedback,
+    summary: buildSummary()
+  };
+  download('esd-systems-at-play-' + STATE.sessionId + '.json', JSON.stringify(data, null, 2), 'application/json');
+}
+
+/* ---------------- Theme & presenter ---------------- */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = $('themeBtn');
+  const dark = theme === 'dark';
+  btn.setAttribute('aria-label', dark ? STRINGS.themeLight : STRINGS.themeDark);
+  btn.innerHTML = dark
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  try { localStorage.setItem('esd-systems-at-play-theme', theme); } catch (e) { /* ignore */ }
+}
+function applyPresenter(on) {
+  STATE.presenter = on;
+  document.body.classList.toggle('presenter', on);
+  const btn = $('presenterBtn');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = STRINGS.presenterLabel + (on ? ' ✓' : '');
+  if (STATE.phase === 'playing') renderPanels();
+  save();
+}
+
+/* ---------------- Boot & wiring ---------------- */
+function showSetup() {
+  STATE = STATE || freshState();
+  $('setupScreen').style.display = 'block';
+  $('gameScreen').style.display = 'none';
+  const saved = loadSaved();
+  if (saved) {
+    $('resumeBanner').hidden = false;
+    $('resumeTitle').textContent = STRINGS.resumeTitle;
+    $('resumeText').textContent = STRINGS.resumeText + ' ' + STRINGS.savedNote;
+    $('resumeBtn').textContent = STRINGS.resumeBtn;
+    $('discardBtn').textContent = STRINGS.discardBtn;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadScenarios();
+  STATE = freshState();
+  let theme = 'light';
+  try { theme = localStorage.getItem('esd-systems-at-play-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); } catch (e) { theme = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; }
+  applyTheme(theme);
+  $('presenterBtn').textContent = STRINGS.presenterLabel;
+  showSetup();
+
+  document.querySelectorAll('.count-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.count-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      STATE.playerCount = parseInt(btn.dataset.count, 10);
+      $('startBtn').disabled = false;
+      renderSetupNames();
+    });
+  });
+
+  $('startBtn').addEventListener('click', () => startSession(false));
+  $('resumeBtn').addEventListener('click', () => {
+    const saved = loadSaved();
+    if (!saved) return;
+    STATE = saved;
+    RNG.state = STATE.rngState >>> 0;
+    $('setupScreen').style.display = 'none';
+    $('gameScreen').style.display = 'block';
+    if (STATE.phase === 'debrief') { renderRound(); renderLog(); showDebrief(); }
+    else if (STATE.subphase === 'revealed') { renderRound(); renderLog(); }
+    else { beginRound(false); }
+    if (STATE.presenter) applyPresenter(true);
+  });
+  $('discardBtn').addEventListener('click', () => { clearSaved(); $('resumeBanner').hidden = true; });
+
+  $('nextRoundBtn').addEventListener('click', () => {
+    if (STATE.subphase === 'revealed') advanceRound();
+    else resolveRound();
+  });
+  $('discussDoneBtn').addEventListener('click', () => {
+    STATE.subphase = 'choose';
+    startTimer('round', STATE.timerSeconds);
+    renderRound();
+    save();
+  });
+  $('timerPauseBtn').addEventListener('click', () => {
+    STATE.timer.running = !STATE.timer.running;
+    updateTimerUI();
+  });
+  $('lockBtn').addEventListener('click', () => {
+    STATE.locked = !STATE.locked;
+    announce(STATE.locked ? STRINGS.lockedAnnounce : STRINGS.unlockedAnnounce);
+    renderPanels();
+    updateLockButton();
+    save();
+  });
+  $('backBtn').addEventListener('click', () => { if (STATE.roundHistory.length) backOneRound(); });
+  $('skipBtn').addEventListener('click', () => skipRound());
+  $('newSessionBtn').addEventListener('click', () => {
+    if (confirm(STRINGS.newSessionConfirm)) { stopTimer(); clearSaved(); STATE = freshState(); showSetup(); location.hash = ''; }
+  });
+  $('restartBtn').addEventListener('click', () => {
+    stopTimer(); clearSaved(); STATE = freshState();
+    document.querySelectorAll('.count-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    $('startBtn').disabled = true;
+    showSetup();
+    window.scrollTo({ top: 0 });
+  });
+  $('themeBtn').addEventListener('click', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  $('presenterBtn').addEventListener('click', () => applyPresenter(!STATE.presenter));
+  $('feedbackInput').addEventListener('input', (e) => { STATE.feedback = e.target.value; $('summaryText').textContent = buildSummary(); save(); });
+  $('copySummaryBtn').addEventListener('click', async () => {
+    const text = buildSummary();
+    try { await navigator.clipboard.writeText(text); announce(STRINGS.copied); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); announce(STRINGS.copied); } catch (err) { announce(STRINGS.copyFailed); }
+      ta.remove();
+    }
+  });
+  $('exportCsvBtn').addEventListener('click', exportCSV);
+  $('exportJsonBtn').addEventListener('click', exportJSON);
+  $('printBtn').addEventListener('click', () => { buildHandout(); window.print(); });
+});
+</script>
+</body>
+</html>
