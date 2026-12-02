@@ -567,7 +567,7 @@ const STRINGS = {
   unlockedAnnounce: 'Choices are unlocked.',
   betrayedBy: 'Betrayed by {name}',
   betrayedPartner: 'Betrayed their partner',
-  betrayRollFired: 'Betrayal roll fired: the partner did not reciprocate, and {name} took the bonus while {partner} took the penalty.',
+  betrayRollFired: 'Betrayal roll fired: {partner} did not reciprocate the deal, and took the bonus while {name} took the penalty.',
   colludeHonoured: 'Both sides honoured the deal, so the collusion effects apply.',
   colludeSolo: 'The partner did not pick the deal, but the betrayal roll did not fire — the base effects apply.',
   noChoice: 'No choice recorded',
@@ -1090,7 +1090,8 @@ function resolveRound() {
   const before = STATE.countries.map((p) => ({ ...p.tokens }));
   STATE.countries.forEach((p) => { p.lastDeltas = {}; });
   const record = { round: STATE.roundIndex + 1, scenarioTitle: s.title, skipped: false, pledges: ($('pledgeNote').value || '').trim(), choices: [] };
-  const betrayedMap = {}; // victimIdx -> betrayer name; applied after the loop so order of play cannot hide a betrayal
+  const betrayerMap = {}; // betrayerIdx -> victim name; applied after the loop so order of play cannot hide a betrayal
+  const bonusMap = {}; // betrayerIdx -> bonus deltas; applied after the loop for the same reason
 
   STATE.countries.forEach((p, idx) => {
     const choice = STATE.choices[idx];
@@ -1098,32 +1099,41 @@ function resolveRound() {
     const deltas = {};
     TOKENS.forEach((tk) => { deltas[tk.key] = 0; });
     let why = '';
-    let betrayedBy = null, wasBetrayer = false;
+    let betrayedBy = null, wasBetrayer = false, betrayedLoss = null;
     if (!opt) {
       why = STRINGS.noChoice;
     } else if (opt.collude) {
       const partnerIdx = choice.partnerIdx;
       const partner = STATE.countries[partnerIdx];
-      const reciprocated = partner && STATE.choices[partnerIdx] &&
+      const partnerChoice = partner && STATE.choices[partnerIdx];
+      const reciprocated = partnerChoice &&
         (s.options.find((o) => o.letter === STATE.choices[partnerIdx].letter) || {}).collude &&
         STATE.choices[partnerIdx].partnerIdx === idx;
       if (reciprocated) {
         Object.entries(opt.effects).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
         why = STRINGS.colludeHonoured;
-      } else if (RNG.next() < 0.5) {
+      } else if (partnerChoice && RNG.next() < 0.5) {
         STATE.rngCalls++;
-        Object.entries(opt.betrayBonus || {}).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
-        wasBetrayer = true;
-        p.betrayals++;
-        if (partner) {
-          partner.betrayedCount++;
-          Object.entries(opt.betrayedPenalty || {}).forEach(([k, r]) => {
-            const v = RNG.int(r[0], r[1]); STATE.rngCalls++;
-            partner.lastDeltas[k] = (partner.lastDeltas[k] || 0) + v;
-          });
-          betrayedMap[partnerIdx] = p.name;
-        }
-        why = t(STRINGS.betrayRollFired, { name: p.name, partner: partner ? partner.name : '' });
+        // The betrayer is the partner who did not reciprocate: they take the bonus.
+        // It is collected here and applied after the loop, so the betrayer's own
+        // turn having already been recorded cannot hide it from their log entry.
+        const bonus = {};
+        Object.entries(opt.betrayBonus || {}).forEach(([k, r]) => { bonus[k] = RNG.int(r[0], r[1]); STATE.rngCalls++; });
+        if (!bonusMap[partnerIdx]) bonusMap[partnerIdx] = {};
+        Object.entries(bonus).forEach(([k, v]) => { bonusMap[partnerIdx][k] = (bonusMap[partnerIdx][k] || 0) + v; });
+        betrayerMap[partnerIdx] = p.name;
+        partner.betrayals++;
+        // The player who picked the deal is the betrayed one: they take the penalty.
+        const loss = {};
+        Object.entries(opt.betrayedPenalty || {}).forEach(([k, r]) => {
+          const v = RNG.int(r[0], r[1]); STATE.rngCalls++;
+          deltas[k] += v;
+          loss[k] = (loss[k] || 0) + v;
+        });
+        betrayedBy = partner.name;
+        betrayedLoss = loss;
+        p.betrayedCount++;
+        why = t(STRINGS.betrayRollFired, { name: p.name, partner: partner.name });
       } else {
         Object.entries(opt.effects).forEach(([k, r]) => { deltas[k] += RNG.int(r[0], r[1]); STATE.rngCalls++; });
         why = STRINGS.colludeSolo;
@@ -1136,11 +1146,21 @@ function resolveRound() {
       round: STATE.roundIndex + 1,
       player: p.name, letter: opt ? opt.letter : '', name: opt ? opt.name : STRINGS.noChoice,
       partner: choice && choice.partnerIdx != null ? STATE.countries[choice.partnerIdx].name : '',
-      betrayedBy, wasBetrayer, deltas: { ...p.lastDeltas }, tokensAfter: null, why
+      betrayedBy, wasBetrayer, betrayedLoss, betrayedName: '', deltas: { ...p.lastDeltas }, tokensAfter: null, why
     });
   });
-  Object.entries(betrayedMap).forEach(([victimIdx, betrayer]) => {
-    record.choices[parseInt(victimIdx, 10)].betrayedBy = betrayer;
+  // Betrayal outcomes land on the betrayer's own record after the loop: their
+  // turn may already have been recorded, and the bonus must reach both their
+  // displayed deltas and their tokens.
+  Object.entries(bonusMap).forEach(([betrayerIdx, bDeltas]) => {
+    const bi = parseInt(betrayerIdx, 10);
+    const rec = record.choices[bi];
+    rec.wasBetrayer = true;
+    rec.betrayedName = betrayerMap[betrayerIdx];
+    Object.entries(bDeltas).forEach(([k, v]) => {
+      rec.deltas[k] = (rec.deltas[k] || 0) + v;
+      STATE.countries[bi].lastDeltas[k] = (STATE.countries[bi].lastDeltas[k] || 0) + v;
+    });
   });
 
   STATE.countries.forEach((p, idx) => {
@@ -1190,6 +1210,12 @@ function backOneRound() {
       p.choices.pop();
       p.lastDeltas = {};
     });
+    // Rewind the betrayal counts from the rounds that remain: the undone round's
+    // betrayals must not survive into a replay, or the "steadiest hand" line lies.
+    STATE.countries.forEach((p) => {
+      p.betrayals = p.choices.filter((c) => c.wasBetrayer).length;
+      p.betrayedCount = p.choices.filter((c) => c.betrayedBy).length;
+    });
     STATE.roundIndex = last.round - 1;
   } else {
     STATE.roundIndex = last.round - 1;
@@ -1216,10 +1242,14 @@ function countryStory(p) {
   p.choices.forEach((c, i) => {
     const n = c.round || (i + 1);
     if (c.betrayedBy) {
-      const loss = Math.abs(Object.values(c.deltas).filter((v) => v < 0).reduce((a, b) => a + b, 0));
+      // The loss is the betrayal penalty only, not the victim's own choice:
+      // c.deltas also holds what their own pick cost them. Older saves have no
+      // betrayedLoss, so fall back to the round total there.
+      const lossSource = c.betrayedLoss || c.deltas;
+      const loss = Math.abs(Object.values(lossSource).filter((v) => v < 0).reduce((a, b) => a + b, 0));
       lines.push(t(STRINGS.storyBetrayed, { n, name: c.betrayedBy, loss }));
     }
-    if (c.wasBetrayer) lines.push(t(STRINGS.storyBetrayer, { n, name: c.partner || '' }));
+    if (c.wasBetrayer) lines.push(t(STRINGS.storyBetrayer, { n, name: c.betrayedName || c.partner || '' }));
     Object.entries(c.deltas).forEach(([k, v]) => {
       if (c.tokensAfter && c.tokensAfter[k] <= 25 && v < 0) {
         lines.push(t(STRINGS.storyCollapse, { n, token: tokenLabel(k), value: c.tokensAfter[k] }));
