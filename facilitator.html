@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facilitator guide — ESD Systems at Play</title>
+<meta name="description" content="Facilitator guide for the ESD Systems at Play simulation: a practical run-of-show for running the simulation in a workshop, with timings, troubleshooting and debrief guidance.">
+<style>
+  :root{--color-bg:#f7f6f2;--color-surface:#fff;--color-text:#1c2430;--color-text-muted:#5a6472;--color-primary:#1d4e89;--color-accent:#d9a521;--radius-md:10px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--color-bg);color:var(--color-text);line-height:1.6}
+  main{max-width:720px;margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-8)}
+  a{color:var(--color-primary)}
+  h1{font-size:1.6rem;line-height:1.25;margin:0 0 var(--space-2)}
+  h2{font-size:1.2rem;margin:var(--space-8) 0 var(--space-3);padding-top:var(--space-4);border-top:2px solid var(--color-accent)}
+  h3{font-size:1.05rem;margin:var(--space-4) 0 var(--space-2)}
+  p{margin:0 0 var(--space-3)}
+  .lede{font-size:1.1rem;color:var(--color-text-muted)}
+  .card{background:var(--color-surface);border:1px solid #e3e1db;border-radius:var(--radius-md);padding:var(--space-4);margin:var(--space-4) 0}
+  .card p:last-child{margin-bottom:0}
+  ul,ol{margin:0 0 var(--space-3);padding-left:1.4rem}
+  li{margin-bottom:var(--space-2)}
+  blockquote{margin:var(--space-3) 0;padding:var(--space-2) var(--space-4);border-left:4px solid var(--color-accent);background:#fdf8e7;font-style:italic}
+  blockquote p{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;margin:var(--space-3) 0 var(--space-4);font-size:.95rem}
+  th,td{text-align:left;padding:var(--space-2) var(--space-3);border:1px solid #e3e1db;vertical-align:top}
+  th{background:var(--color-surface)}
+  .back{display:inline-block;margin-bottom:var(--space-6);font-weight:600;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  footer{margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid #e3e1db;color:var(--color-text-muted);font-size:.9rem}
+  @media (max-width:600px){h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&larr; Back to the simulation</a>
+  <h1>Facilitator guide — ESD Systems at Play</h1>
+  <p class="lede">A practical run-of-show for running the simulation in a workshop. The console handles the numbers; you handle the conversation.</p>
+
+  <h2>Before the session</h2>
+  <ol>
+    <li><strong>Open the console</strong> on the device you will project or share: the live link, or <code>index.html</code> from a download. It works offline, so a flaky venue connection is not a problem.</li>
+    <li><strong>Decide the room setup.</strong> One shared screen with teams calling out choices works best for discussion. If teams have their own devices, they can read the options there, but choices are entered on the console, so agree who holds it (usually you, the facilitator, taking each team's pick in turn).</li>
+    <li><strong>Check the timer settings.</strong> Defaults are 2 minutes per round and 3 minutes for the discussion pauses on rounds 2 and 4. For a group that likes to talk, raise the discussion pause to 5 minutes. The timer never forces a reveal, it is a pacing aid, not a deadline.</li>
+    <li><strong>Optional: set a session seed</strong> (e.g. <code>workshop-1</code>). The same seed gives the same outcome ranges, so you can compare two groups' sessions, or repeat a session for research. Leave it blank for a fresh random session.</li>
+  </ol>
+
+  <h2>Run-of-show (60–90 minutes)</h2>
+
+  <h3>1. Setup and rules — 10 minutes</h3>
+  <ul>
+    <li>Pick <strong>3–5 countries</strong>. Rename the teams if you like (school names, team colours, or the fictional archetypes as they are).</li>
+    <li>Read the win condition aloud: <strong>the highest ESD Index after 5 rounds wins, not the most Credits.</strong> The ESD Index averages Ecological Health, Social Cohesion and Knowledge Capacity.</li>
+    <li>Explain the three things that surprise people:
+      <ul>
+        <li>Choices are <strong>secret</strong> until the reveal. The panel shows "locked in", never the option.</li>
+        <li>Option <strong>D is always a secret deal</strong> with another country. If both sides honour it, both gain. If one side betrays it, the betrayer gains more and the betrayed loses. Promises made aloud are never binding.</li>
+        <li>The same choice does not always give the same result. Outcomes resolve inside hidden ranges, like real policy consequences.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>2. Play — 25–35 minutes</h3>
+  <p>For each round:</p>
+  <ol>
+    <li><strong>Read the scenario aloud</strong>, then read the "Discuss" prompt. Give the room a moment.</li>
+    <li><strong>Negotiation rounds (2 and 4)</strong> open with a discussion pause. Let teams talk and make pledges out loud. Jot pledges in the box provided, you will use them in the debrief. Click <strong>Begin choosing</strong> when the room is ready (or let the timer run out).</li>
+    <li><strong>Each country picks one option.</strong> If a team picks D, ask them to name their partner, quietly, not aloud.</li>
+    <li><strong>Reveal.</strong> Click <strong>Reveal outcomes</strong> and read the log with the room. The log shows each choice's actual delta breakdown and why it happened, including whether a betrayal roll fired. Let reactions land before moving on.</li>
+    <li><strong>Between rounds</strong>, name one thing you noticed ("Verdalen's ecology dropped 18 points, what happened there?") and move on. Keep the pace; the debrief is where the learning lands.</li>
+  </ol>
+  <p>Facilitator controls, bottom of the round bar:</p>
+  <ul>
+    <li><strong>Lock choices</strong> — freezes the panels (useful when a team keeps changing its mind, or during the reveal).</li>
+    <li><strong>Back one round</strong> — undoes the last resolved round, including its outcomes. Use it if a team mis-clicked or the room wants to replay a round.</li>
+    <li><strong>Skip round</strong> — advances without resolving, if you are short on time. Skipped rounds are marked in the choice history and the export.</li>
+    <li><strong>New session</strong> — clears everything and starts over.</li>
+  </ul>
+
+  <h3>3. Debrief — 20–30 minutes</h3>
+  <p>Do not skip this. The game is the setup; the debrief is the learning.</p>
+  <ol>
+    <li><strong>Open with the facilitation question</strong> (shown on the debrief screen):
+      <blockquote><p>"Was there a moment where the choice that felt smartest for your country was also the one that would have hurt everyone else the most, and what does that tell us about how real sustainable development decisions get made?"</p></blockquote>
+    </li>
+    <li><strong>Go country by country</strong> through the per-country stories: who betrayed, who was betrayed, whose ecology collapsed, who stayed steady. Ask the team what they were thinking at the time.</li>
+    <li><strong>Use the choice history table.</strong> Pick one round and ask: did anyone's choice change because of what another country did? Did a promise made in a negotiation round survive the reveal?</li>
+    <li><strong>Ask the room: "What surprised you most?"</strong> Type one line of the group's answer into the box. It is saved with the session and included in the exports.</li>
+    <li><strong>Close with the win condition.</strong> The winner is the country that balanced all three pillars. Name what the winning country did differently, usually it is the one that refused the fastest option at least once.</li>
+  </ol>
+  <p>Then, if you want a record: <strong>Download results (CSV or JSON)</strong>, <strong>Copy summary</strong>, or <strong>Print debrief handout</strong> (a clean one-page handout with the standings, stories, facilitation question and feedback).</p>
+
+  <h2>Troubleshooting</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>A team picked the wrong option</td><td>Click <strong>Change choice</strong> on their panel before the reveal, or use <strong>Back one round</strong> after it.</td></tr>
+      <tr><td>The page was refreshed mid-game</td><td>Reopen it: the session is saved in the browser. Click <strong>Resume saved session</strong> on the setup screen.</td></tr>
+      <tr><td>A team cannot see the options on the projector</td><td>Turn on <strong>Presenter</strong> mode (top right): large type, high contrast, and panels hidden until reveal.</td></tr>
+      <tr><td>The room is stuck on a collusion pick</td><td>Option D needs a partner selected from the dropdown under the panel. If a team does not want to collude, they can pick A, B or C instead.</td></tr>
+      <tr><td>You want to compare two groups</td><td>Run both with the same <strong>session seed</strong>, the outcome ranges will match, so differences come from choices, not luck.</td></tr>
+      <tr><td>The game shows an old version after an update</td><td>The page is a single file; a hard refresh (Ctrl/Cmd + Shift + R) loads the new one. Sessions are stored per browser, not per version.</td></tr>
+      <tr><td>Printing shows the whole console</td><td>Use <strong>Print debrief handout</strong>, it prints only the handout, not the controls.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Adapting the content</h2>
+  <p>The five scenarios live in <code>scenarios.json</code>, documented inside the file. You can rewrite dilemmas, change the ranges, or add local context (a real river, a real grid) without touching code. If you run the game from a single uploaded HTML file (itch.io), the embedded copy of the scenarios is used instead, so if you adapt the content, export the file from the repo rather than re-uploading the old one.</p>
+
+  <div class="card">
+    <p><strong>Before you run it,</strong> read the <a href="background-reading.html">background reading</a>: why the game works the way it does, what it gets right, and where it simplifies. The full run-of-show also lives in the repo as <a href="FACILITATOR.md">FACILITATOR.md</a>.</p>
+  </div>
+
+  <footer>
+    <p>ESD Systems at Play. The simulation's scenarios are fictional dilemmas; the ideas behind them are cited in the background reading. The game is free to use for workshops and classrooms.</p>
+  </footer>
+</main>
+</body>
+</html>
