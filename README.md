@@ -4,6 +4,8 @@
 
 **A sustainable development dilemma simulation for 3–5 players, designed for facilitated workshops.**
 
+An educational simulation, not a forecast: the countries, dilemmas and outcomes are invented to prompt discussion.
+
 Three to five teams each lead a fictional country through five rounds of sustainable development dilemmas: a resource rush, a migration wave, an energy grid bid, a curriculum reform vote, and a drought-year reckoning. Every country starts equal. The winner is not the richest — it is the country with the highest **ESD Index**, the average of Ecological Health, Social Cohesion and Knowledge Capacity.
 
 No accounts. No server. No data leaves the room: the whole game is a single web page that runs offline in the browser.
